@@ -68,6 +68,15 @@
 
     <div class="container">
         <h3>All Members</h3>
+        <div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3>Church Members</h3>
+        <button onclick="downloadCSV()" style="width: auto; padding: 8px 15px; margin: 0; font-size: 12px;"><i class="fa-solid fa-download"></i> Export CSV</button>
+    </div>
+    <div id="memberList">
+        <p>Loading members...</p>
+    </div>
+</div>
         <div id="memberList"><p>Loading members...</p></div>
     </div>
 
@@ -225,6 +234,29 @@
         });
 
         loadMembers();
+        // --- EXPORT TO CSV ---
+function downloadCSV() {
+    if (!allMembers || allMembers.length === 0) {
+        return alert("No members to download.");
+    }
+
+    // 1. Create the CSV header
+    let csvContent = "data:text/csv;charset=utf-8,First Name,Last Name,Phone,Email,Leader,Status\n";
+    
+    // 2. Loop through all members and add their data
+    allMembers.forEach(m => {
+        csvContent += `"${m.first_name}","${m.last_name}","${m.phone}","${m.email || ''}","${m.assigned_leader}","${m.status}"\n`;
+    });
+    
+    // 3. Trigger the download
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "church_members.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
     </script>
 </body>
 </html>

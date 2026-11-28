@@ -22,27 +22,27 @@
         .header-right i { cursor: pointer; transition: color 0.3s; }
         .header-right i:hover { color: white; }
         .user-menu-container { position: relative; }
-        .user-dropdown { display: none; position: absolute; right: 0; top: 35px; background: #2a2a2a; border: 1px solid #D4AF37; border-radius: 8px; padding: 15px; width: 200px; box-shadow: 0 8px 16px rgba(0,0,0,0.8); z-index: 9999; text-align: left; }
+        .user-dropdown { display: none; position: absolute; right: 0; top: 35px; background: #2a2a2a; border: 1px solid #D4AF37; border-radius: 8px; padding: 15px; width: 220px; box-shadow: 0 8px 16px rgba(0,0,0,0.8); z-index: 9999; text-align: left; }
         .user-dropdown.active { display: block; }
+        .dropdown-item { display: block; padding: 8px 0; color: #E6E6FA; text-decoration: none; font-size: 13px; cursor: pointer; border-bottom: 1px solid #333; }
+        .dropdown-item:hover { color: #D4AF37; }
+        
         .main-container { padding: 20px; max-width: 800px; margin: auto; }
         .welcome-section { margin-bottom: 25px; }
         .welcome-section h2 { margin: 0 0 5px 0; color: #D4AF37; font-size: 24px; }
         .welcome-section p { margin: 0; color: #999; font-size: 14px; }
         
-        /* Admin Stats */
         .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 30px; }
         .stat-card { background: #2a2a2a; padding: 20px; border-radius: 12px; border: 1px solid #4B0082; box-shadow: 0 4px 6px rgba(0,0,0,0.3); position: relative; overflow: hidden; cursor: pointer; }
         .stat-card i { position: absolute; right: 15px; top: 15px; font-size: 40px; color: rgba(212, 175, 55, 0.15); }
         .stat-title { font-size: 12px; color: #999; text-transform: uppercase; margin-bottom: 10px; }
         .stat-value { font-size: 28px; font-weight: bold; color: #D4AF37; }
 
-        /* Navigation */
         .nav-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 30px; }
         .nav-card { background: #2a2a2a; padding: 15px; border-radius: 12px; text-align: center; text-decoration: none; color: #D4AF37; font-weight: bold; border: 1px solid #4B0082; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 90px; transition: all 0.3s ease; }
         .nav-card:hover { background: #3a3a3a; border-color: #D4AF37; transform: translateY(-2px); }
         .nav-card i { font-size: 24px; margin-bottom: 10px; }
 
-        /* General Layouts */
         .section-title { color: #D4AF37; font-size: 18px; margin-bottom: 15px; border-bottom: 1px solid #4B0082; padding-bottom: 10px; }
         .chart-container, .list-container { background: #2a2a2a; padding: 20px; border-radius: 12px; border: 1px solid #4B0082; margin-bottom: 30px; }
         .list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #333; }
@@ -50,7 +50,6 @@
         .list-item-left { display: flex; align-items: center; gap: 10px; }
         .list-icon { color: #D4AF37; }
 
-        /* Member Specific Styles */
         .verse-box { background: linear-gradient(135deg, #2a004d 0%, #1a1a1a 100%); border: 1px solid #D4AF37; border-radius: 12px; padding: 25px; text-align: center; margin-bottom: 30px; box-shadow: 0 8px 16px rgba(0,0,0,0.4); }
         .verse-text { font-size: 18px; font-style: italic; color: #E6E6FA; margin-bottom: 10px; line-height: 1.6; }
         .verse-ref { font-size: 14px; color: #D4AF37; font-weight: bold; }
@@ -61,12 +60,14 @@
         textarea { width: 100%; padding: 10px; border: 1px solid #4B0082; border-radius: 5px; background: #1a1a1a; color: white; font-family: inherit; height: 80px; resize: vertical; margin-bottom: 10px; box-sizing: border-box;}
         .btn-send { background: #4B0082; color: #D4AF37; border: 1px solid #D4AF37; padding: 8px; font-weight: bold; cursor: pointer; border-radius: 5px; width: 100%; }
         
-        /* NEW: Giving Box */
         .giving-box { background: #2a2a2a; border-left: 5px solid #D4AF37; padding: 20px; border-radius: 8px; margin-bottom: 30px; border-top: 1px solid #4B0082; border-right: 1px solid #4B0082; border-bottom: 1px solid #4B0082;}
         .giving-box h4 { color: #D4AF37; margin-top: 0; margin-bottom: 10px; }
         .giving-details { font-size: 14px; line-height: 1.8; color: #E6E6FA; }
         .giving-details strong { color: #D4AF37; }
 
+        /* Notifications Badge */
+        .badge { position: absolute; top: -5px; right: -5px; background: #d9534f; color: white; font-size: 10px; font-weight: bold; border-radius: 50%; padding: 2px 5px; }
+        
         #loading { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #1a1a1a; display: flex; justify-content: center; align-items: center; z-index: 9999; color: #D4AF37; font-size: 20px; font-weight: bold; }
         .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10000; justify-content: center; align-items: center; }
         .modal-content { background: #2a2a2a; padding: 20px; border-radius: 12px; width: 90%; max-width: 400px; border: 1px solid #D4AF37; max-height: 80vh; overflow-y: auto; }
@@ -90,13 +91,21 @@
                 </div>
             </div>
             <div class="header-right">
-                <i class="fa-regular fa-bell" onclick="showNotifications()" title="Notifications"></i>
+                <div style="position: relative;">
+                    <i class="fa-regular fa-bell" onclick="openNotifications()" title="Notifications"></i>
+                    <span id="notif-badge" class="badge" style="display:none;">0</span>
+                </div>
+                
                 <div class="user-menu-container">
                     <i class="fa-regular fa-user" onclick="toggleUserMenu(event)" title="Profile"></i>
                     <div class="user-dropdown" id="userDropdown">
-                        <p id="userEmailDisplay" style="font-size: 12px; color: #999;">Loading...</p>
-                        <p id="userRoleDisplay" style="font-size: 11px; color: #D4AF37; margin-bottom: 10px;">Role: Loading</p>
-                        <button onclick="logout()" style="background: #d9534f; color: white; border: none; padding: 8px; border-radius: 5px; font-size: 12px; cursor: pointer; width: 100%;">Logout</button>
+                        <p id="userEmailDisplay" style="font-size: 12px; color: #999; margin-bottom: 5px;">Loading...</p>
+                        <p id="userRoleDisplay" style="font-size: 11px; color: #D4AF37; margin-bottom: 15px;">Role: Loading</p>
+                        
+                        <a class="dropdown-item" onclick="openProfileModal()"><i class="fa-solid fa-user-pen"></i> Update My Profile</a>
+                        <a class="dropdown-item" href="admin.html" id="nav-admin" style="display:none;"><i class="fa-solid fa-user-shield"></i> Admin Panel</a>
+                        
+                        <button onclick="logout()" style="background: #d9534f; color: white; border: none; padding: 8px; border-radius: 5px; font-size: 12px; cursor: pointer; width: 100%; margin-top: 10px;">Logout</button>
                     </div>
                 </div>
             </div>
@@ -109,31 +118,13 @@
             <p id="sub-greeting">Here is what is happening in the church today.</p>
         </div>
 
-        <!-- ========================================== -->
-        <!-- ADMIN VIEW (Pastor, Secretary, Leader)     -->
-        <!-- ========================================== -->
+        <!-- ADMIN VIEW -->
         <div id="admin-view" style="display: none;">
             <div class="stats-grid">
-                <div class="stat-card" onclick="openStatModal('members')">
-                    <i class="fa-solid fa-users"></i>
-                    <div class="stat-title">Total Members</div>
-                    <div class="stat-value" id="stat-members">0</div>
-                </div>
-                <div class="stat-card" onclick="openStatModal('attendance')">
-                    <i class="fa-solid fa-clipboard-check"></i>
-                    <div class="stat-title">Today's Attendance</div>
-                    <div class="stat-value" id="stat-attendance">0</div>
-                </div>
-                <div class="stat-card" onclick="openStatModal('visitors')">
-                    <i class="fa-solid fa-user-plus"></i>
-                    <div class="stat-title">First Timers (Month)</div>
-                    <div class="stat-value" id="stat-visitors">0</div>
-                </div>
-                <div class="stat-card" onclick="openStatModal('followups')">
-                    <i class="fa-solid fa-handshake-angle"></i>
-                    <div class="stat-title">Pending Follow-ups</div>
-                    <div class="stat-value" id="stat-followups">0</div>
-                </div>
+                <div class="stat-card" onclick="openStatModal('members')"><i class="fa-solid fa-users"></i><div class="stat-title">Total Members</div><div class="stat-value" id="stat-members">0</div></div>
+                <div class="stat-card" onclick="openStatModal('attendance')"><i class="fa-solid fa-clipboard-check"></i><div class="stat-title">Today's Attendance</div><div class="stat-value" id="stat-attendance">0</div></div>
+                <div class="stat-card" onclick="openStatModal('visitors')"><i class="fa-solid fa-user-plus"></i><div class="stat-title">First Timers (Month)</div><div class="stat-value" id="stat-visitors">0</div></div>
+                <div class="stat-card" onclick="openStatModal('followups')"><i class="fa-solid fa-handshake-angle"></i><div class="stat-title">Pending Follow-ups</div><div class="stat-value" id="stat-followups">0</div></div>
             </div>
 
             <h3 class="section-title">Quick Actions</h3>
@@ -156,19 +147,14 @@
             </div>
         </div>
 
-        <!-- ========================================== -->
-        <!-- MEMBER VIEW (Regular Members)              -->
-        <!-- ========================================== -->
+        <!-- MEMBER VIEW -->
         <div id="member-view" style="display: none;">
-            <!-- Daily Verse -->
             <div class="verse-box">
                 <div class="verse-text" id="verse-text">"Loading verse..."</div>
                 <div class="verse-ref" id="verse-ref">- Loading</div>
             </div>
 
-            <!-- My Attendance & Giving (Side by Side) -->
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px;">
-                <!-- My Attendance Card -->
                 <div class="message-box" style="border-left: 5px solid #D4AF37; display: flex; flex-direction: column; justify-content: center;">
                     <h4 style="margin-bottom: 5px;"><i class="fa-solid fa-clipboard-user"></i> My Attendance</h4>
                     <p style="font-size: 12px; color: #999; margin-bottom: 15px;">This month</p>
@@ -176,7 +162,6 @@
                     <p style="font-size: 13px; color: #E6E6FA; margin: 0;">Services attended</p>
                 </div>
 
-                <!-- Giving Card -->
                 <div class="giving-box" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: center;">
                     <h4 style="margin-bottom: 5px;"><i class="fa-solid fa-hand-holding-dollar"></i> Giving</h4>
                     <p style="font-size: 12px; color: #999; margin-bottom: 10px;">"Give, and it will be given to you." - Luke 6:38</p>
@@ -187,7 +172,6 @@
                 </div>
             </div>
 
-            <!-- Direct Messages -->
             <h3 class="section-title">Direct Messages</h3>
             <div class="message-grid">
                 <div class="message-box">
@@ -204,15 +188,20 @@
                 </div>
             </div>
 
-            <!-- Member Quick Actions -->
             <h3 class="section-title">Church Life</h3>
             <div class="nav-grid">
                 <a href="announcements.html" class="nav-card" style="grid-column: span 2;"><i class="fa-solid fa-bullhorn"></i>Read Announcements</a>
             </div>
         </div>
 
+        <!-- UPCOMING EVENTS (Visible to everyone) -->
+        <h3 class="section-title" style="margin-top: 30px;">Upcoming Programmes</h3>
+        <div class="list-container" id="events-container">
+            <p style="color: #999; text-align: center;">Loading events...</p>
+        </div>
+
         <!-- UPCOMING (Visible to everyone) -->
-        <h3 class="section-title" style="margin-top: 30px;">Upcoming & Activities</h3>
+        <h3 class="section-title">Church Updates</h3>
         <div class="list-container">
             <div class="list-item">
                 <div class="list-item-left"><i class="fa-solid fa-cake-candles list-icon"></i> Birthdays this week</div>
@@ -225,14 +214,30 @@
         </div>
     </div>
 
-    <!-- MODAL -->
+    <!-- STAT MODAL -->
     <div class="modal" id="statModal">
         <div class="modal-content">
-            <div class="modal-header">
-                <h3 id="modalTitle">Names</h3>
-                <button class="close-btn" onclick="closeStatModal()"><i class="fa-solid fa-xmark"></i></button>
-            </div>
+            <div class="modal-header"><h3 id="modalTitle">Names</h3><button class="close-btn" onclick="closeStatModal()"><i class="fa-solid fa-xmark"></i></button></div>
             <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- PROFILE MODAL -->
+    <div class="modal" id="profileModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Update My Profile</h3><button class="close-btn" onclick="closeProfileModal()"><i class="fa-solid fa-xmark"></i></button></div>
+            <label>Full Name</label><input type="text" id="profName" style="width:100%; padding:10px; margin:10px 0; background:#1a1a1a; color:white; border:1px solid #4B0082; border-radius:5px;">
+            <label>Phone Number</label><input type="text" id="profPhone" style="width:100%; padding:10px; margin:10px 0; background:#1a1a1a; color:white; border:1px solid #4B0082; border-radius:5px;">
+            <button class="btn-send" onclick="updateProfile()" style="margin-top:10px;">Save Changes</button>
+            <p id="profMsg" style="text-align:center; font-weight:bold; margin-top:10px;"></p>
+        </div>
+    </div>
+
+    <!-- NOTIFICATIONS MODAL -->
+    <div class="modal" id="notifModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Notifications</h3><button class="close-btn" onclick="document.getElementById('notifModal').style.display='none'"><i class="fa-solid fa-xmark"></i></button></div>
+            <div id="notifBody"><p style="color:#999;">No new notifications.</p></div>
         </div>
     </div>
 
@@ -244,11 +249,13 @@
         let dashboardData = { members: [], attendance: [], visitors: [], followups: [] };
         let currentUserRole = 'Member';
         let currentUserName = '';
+        let currentUserId = '';
         let userLeaderName = '';
 
         async function loadDashboard() {
             const { data: { session } } = await supabaseClient.auth.getSession();
             if (!session) { window.location.href = 'login.html'; return; }
+            currentUserId = session.user.id;
 
             document.getElementById('userEmailDisplay').textContent = session.user.email;
             
@@ -256,6 +263,10 @@
             currentUserRole = profile ? profile.role : 'Member'; 
             currentUserName = profile && profile.full_name ? profile.full_name : session.user.email.split('@')[0]; 
             document.getElementById('userRoleDisplay').textContent = `Role: ${currentUserRole}`;
+
+            if (currentUserRole === 'Pastor') {
+                document.getElementById('nav-admin').style.display = 'block';
+            }
 
             const now = new Date();
             document.getElementById('currentDateDisplay').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
@@ -269,18 +280,19 @@
                 document.getElementById('member-view').style.display = 'block';
                 document.getElementById('sub-greeting').textContent = "Welcome to your personal church dashboard.";
                 
-                // Fetch Member's Leader
-                const { data: myData } = await supabaseClient.from('members').select('assigned_leader').eq('first_name', currentUserName.split(' ')[0]).single();
+                const { data: myData } = await supabaseClient.from('members').select('assigned_leader, phone').eq('first_name', currentUserName.split(' ')[0]).single();
                 if (myData) {
                     userLeaderName = myData.assigned_leader;
                     document.getElementById('my-leader-name').textContent = userLeaderName;
+                    document.getElementById('profPhone').value = myData.phone || '';
                 } else {
                     userLeaderName = 'Unassigned';
                     document.getElementById('my-leader-name').textContent = "Not assigned yet";
                 }
+                document.getElementById('profName').value = currentUserName;
                 
                 fetchDailyVerse();
-                fetchMyAttendance(currentUserName); // Fetch personal attendance
+                fetchMyAttendance(currentUserName);
             } else {
                 document.getElementById('admin-view').style.display = 'block';
                 document.getElementById('member-view').style.display = 'none';
@@ -293,9 +305,14 @@
                 } else if (currentUserRole === 'Secretary') {
                     document.getElementById('analytics-section').style.display = 'none';
                 }
-                
                 await loadAdminData();
             }
+
+            // Load Notifications
+            loadNotifications();
+
+            // Load Events
+            loadEvents();
 
             // Universal Data
             const { data: allMembers } = await supabaseClient.from('members').select('first_name, date_of_birth');
@@ -320,23 +337,101 @@
             document.getElementById('loading').style.display = 'none';
         }
 
+        // --- NEW: EVENTS ---
+        async function loadEvents() {
+            const container = document.getElementById('events-container');
+            const today = new Date().toISOString().split('T')[0];
+            
+            const { data, error } = await supabaseClient.from('events').select('*').gte('event_date', today).order('event_date', { ascending: true }).limit(3);
+            
+            if (error || !data || data.length === 0) {
+                container.innerHTML = '<p style="color: #999; text-align: center;">No upcoming programmes scheduled.</p>';
+                return;
+            }
+
+            container.innerHTML = '';
+            data.forEach(event => {
+                container.innerHTML += `
+                    <div class="list-item">
+                        <div class="list-item-left">
+                            <i class="fa-solid fa-calendar-check list-icon"></i>
+                            <div>
+                                <div style="font-weight:bold; color:#E6E6FA;">${event.title}</div>
+                                <div style="font-size:12px; color:#999;">${event.event_date} at ${event.event_time || 'TBA'}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // --- NEW: NOTIFICATIONS ---
+        async function loadNotifications() {
+            const { data } = await supabaseClient.from('notifications').select('*').eq('recipient', currentUserName).eq('is_read', false);
+            if (data && data.length > 0) {
+                document.getElementById('notif-badge').style.display = 'inline-block';
+                document.getElementById('notif-badge').textContent = data.length;
+            }
+        }
+
+        async function openNotifications() {
+            const modal = document.getElementById('notifModal');
+            const body = document.getElementById('notifBody');
+            modal.style.display = 'flex';
+            body.innerHTML = '<p>Loading...</p>';
+
+            const { data } = await supabaseClient.from('notifications').select('*').eq('recipient', currentUserName).order('created_at', { ascending: false });
+            
+            if (!data || data.length === 0) {
+                body.innerHTML = '<p style="color:#999;">No notifications yet.</p>';
+                return;
+            }
+
+            body.innerHTML = '';
+            data.forEach(n => {
+                body.innerHTML += `
+                    <div class="name-list-item" style="background: ${n.is_read ? 'transparent' : 'rgba(212, 175, 55, 0.1)'}; padding: 10px; border-radius: 5px;">
+                        <div style="font-weight:bold; color:#D4AF37;">${n.title}</div>
+                        <div style="font-size:13px; margin-top:5px;">${n.message}</div>
+                    </div>
+                `;
+            });
+
+            // Mark all as read
+            await supabaseClient.from('notifications').update({ is_read: true }).eq('recipient', currentUserName);
+            document.getElementById('notif-badge').style.display = 'none';
+        }
+
+        // --- NEW: PROFILE UPDATING ---
+        function openProfileModal() { document.getElementById('profileModal').style.display = 'flex'; }
+        function closeProfileModal() { document.getElementById('profileModal').style.display = 'none'; }
+
+        async function updateProfile() {
+            const name = document.getElementById('profName').value;
+            const phone = document.getElementById('profPhone').value;
+            const msg = document.getElementById('profMsg');
+            
+            msg.textContent = "Saving..."; msg.style.color = "#D4AF37";
+
+            // Update Profile table
+            await supabaseClient.from('profiles').update({ full_name: name }).eq('id', currentUserId);
+            
+            // If Member, update their member record too
+            if (currentUserRole === 'Member') {
+                await supabaseClient.from('members').update({ phone: phone }).eq('first_name', currentUserName.split(' ')[0]);
+            }
+
+            msg.textContent = "Profile updated successfully!";
+            msg.style.color = "green";
+            setTimeout(() => { closeProfileModal(); location.reload(); }, 1500);
+        }
+
         // --- MEMBER ATTENDANCE LOGIC ---
         async function fetchMyAttendance(memberName) {
-            // Get the start of the current month
             const now = new Date();
             const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
-            
-            // Query attendance for this specific member this month where status is Present
-            const { count, error } = await supabaseClient
-                .from('attendance')
-                .select('*', { count: 'exact', head: true })
-                .eq('member_name', memberName)
-                .eq('status', 'Present')
-                .gte('service_date', startOfMonth.split('T')[0]);
-
-            if (!error) {
-                document.getElementById('my-attendance-count').textContent = count || 0;
-            }
+            const { count, error } = await supabaseClient.from('attendance').select('*', { count: 'exact', head: true }).eq('member_name', memberName).eq('status', 'Present').gte('service_date', startOfMonth.split('T')[0]);
+            if (!error) document.getElementById('my-attendance-count').textContent = count || 0;
         }
 
         // --- ADMIN DATA ---
@@ -403,7 +498,14 @@
             }]);
 
             if (error) { alert("Error sending message."); console.error(error); } 
-            else { msgBox.value = ""; alert(`Message sent to ${recipient} successfully!`); }
+            else { 
+                msgBox.value = ""; 
+                alert(`Message sent to ${recipient} successfully!`);
+                // Notify the recipient
+                await supabaseClient.from('notifications').insert([{
+                    title: 'New Message', message: `${currentUserName} sent you a message.`, recipient: recipient, is_read: false
+                }]);
+            }
             msgBox.disabled = false;
         }
 
@@ -412,11 +514,9 @@
                 { t: "The Lord is my shepherd; I shall not want.", r: "Psalm 23:1" },
                 { t: "I can do all things through Christ who strengthens me.", r: "Philippians 4:13" },
                 { t: "Trust in the Lord with all your heart and lean not on your own understanding.", r: "Proverbs 3:5" },
-                { t: "Be strong and courageous. Do not be afraid; do not be discouraged.", r: "Joshua 1:9" },
-                { t: "For God so loved the world that he gave his one and only Son.", r: "John 3:16" }
+                { t: "Be strong and courageous. Do not be afraid.", r: "Joshua 1:9" }
             ];
-            const today = new Date().getDate();
-            const verse = verses[today % verses.length];
+            const verse = verses[new Date().getDate() % verses.length];
             document.getElementById('verse-text').textContent = `"${verse.t}"`;
             document.getElementById('verse-ref').textContent = `- ${verse.r}`;
         }
@@ -425,20 +525,20 @@
         window.openStatModal = function(type) {
             const body = document.getElementById('modalBody'); body.innerHTML = ''; 
             const title = document.getElementById('modalTitle');
-            
             if (type === 'members') { title.textContent = 'All Members'; dashboardData.members.forEach(m => body.innerHTML += `<div class="name-list-item">${m.first_name} ${m.last_name}</div>`); } 
             else if (type === 'attendance') { title.textContent = "Today's Attendance"; dashboardData.attendance.forEach(a => body.innerHTML += `<div class="name-list-item">${a.member_name}</div>`); }
             else if (type === 'visitors') { title.textContent = "First Timers"; dashboardData.visitors.forEach(v => body.innerHTML += `<div class="name-list-item">${v.first_name} ${v.last_name}</div>`); }
-            else if (type === 'followups') { title.textContent = "Pending Follow-ups"; dashboardData.followups.forEach(f => body.innerHTML += `<div class="name-list-item">${f.first_name} ${f.last_name} <br><span style="font-size:11px; color:#D4AF37;">${f.phone || ''}</span></div>`); }
-            
+            else if (type === 'followups') { title.textContent = "Pending Follow-ups"; dashboardData.followups.forEach(f => body.innerHTML += `<div class="name-list-item">${f.first_name} ${f.last_name}</div>`); }
             if (body.innerHTML === '') body.innerHTML = '<p style="color:#999;">No records found.</p>';
             document.getElementById('statModal').style.display = 'flex';
         }
 
         window.closeStatModal = function() { document.getElementById('statModal').style.display = 'none'; }
         function toggleUserMenu(event) { event.stopPropagation(); document.getElementById('userDropdown').classList.toggle('active'); }
-        function showNotifications() { alert("Notifications are coming soon!"); }
-        window.onclick = function(event) { const d = document.getElementById('userDropdown'); if (d && d.classList.contains('active')) d.classList.remove('active'); const m = document.getElementById('statModal'); if (event.target === m) m.style.display = 'none'; }
+        window.onclick = function(event) { 
+            const d = document.getElementById('userDropdown'); if (d && d.classList.contains('active')) d.classList.remove('active'); 
+            const m = document.getElementById('statModal'); if (event.target === m) m.style.display = 'none'; 
+        }
         async function logout() { await supabaseClient.auth.signOut(); window.location.href = 'login.html'; }
 
         loadDashboard();
