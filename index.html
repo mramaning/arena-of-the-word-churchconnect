@@ -65,7 +65,12 @@
         .giving-details { font-size: 14px; line-height: 1.8; color: #E6E6FA; }
         .giving-details strong { color: #D4AF37; }
 
-        /* Notifications Badge */
+        /* Pastoral Care Styles */
+        .pastoral-card { background: #2a2a2a; border-left: 5px solid #d9534f; padding: 15px; border-radius: 8px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #4B0082; border-right: 1px solid #4B0082; border-bottom: 1px solid #4B0082;}
+        .pastoral-info h4 { margin: 0 0 5px 0; color: #E6E6FA; }
+        .pastoral-info p { margin: 0; font-size: 12px; color: #999; }
+        .btn-wa { background-color: #25D366; color: white; text-decoration: none; padding: 8px 12px; border-radius: 5px; font-size: 12px; font-weight: bold; display: inline-block; }
+
         .badge { position: absolute; top: -5px; right: -5px; background: #d9534f; color: white; font-size: 10px; font-weight: bold; border-radius: 50%; padding: 2px 5px; }
         
         #loading { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #1a1a1a; display: flex; justify-content: center; align-items: center; z-index: 9999; color: #D4AF37; font-size: 20px; font-weight: bold; }
@@ -120,6 +125,18 @@
 
         <!-- ADMIN VIEW -->
         <div id="admin-view" style="display: none;">
+            
+            <!-- PASTORAL CARE SECTION (Only visible to Pastor) -->
+            <div id="pastoral-care-section" style="display: none; margin-bottom: 30px;">
+                <h3 class="section-title" style="border-bottom-color: #d9534f; color: #d9534f;">⚠️ Pastoral Care Needed</h3>
+                
+                <!-- At-Risk Members -->
+                <div id="at-risk-container"></div>
+                
+                <!-- Pending First Timers -->
+                <div id="pending-visitors-container"></div>
+            </div>
+
             <div class="stats-grid">
                 <div class="stat-card" onclick="openStatModal('members')"><i class="fa-solid fa-users"></i><div class="stat-title">Total Members</div><div class="stat-value" id="stat-members">0</div></div>
                 <div class="stat-card" onclick="openStatModal('attendance')"><i class="fa-solid fa-clipboard-check"></i><div class="stat-title">Today's Attendance</div><div class="stat-value" id="stat-attendance">0</div></div>
@@ -297,6 +314,12 @@
                 document.getElementById('admin-view').style.display = 'block';
                 document.getElementById('member-view').style.display = 'none';
                 
+                // PASTORAL CARE LOGIC
+                if (currentUserRole === 'Pastor') {
+                    document.getElementById('pastoral-care-section').style.display = 'block';
+                    await loadPastoralCare();
+                }
+
                 if (currentUserRole === 'Leader') {
                     document.getElementById('nav-attendance').style.display = 'none'; 
                     document.getElementById('nav-first-timers').style.display = 'none'; 
@@ -308,13 +331,9 @@
                 await loadAdminData();
             }
 
-            // Load Notifications
             loadNotifications();
-
-            // Load Events
             loadEvents();
 
-            // Universal Data
             const { data: allMembers } = await supabaseClient.from('members').select('first_name, date_of_birth');
             let bCount = 0; let bNames = [];
             if (allMembers) {
@@ -337,18 +356,89 @@
             document.getElementById('loading').style.display = 'none';
         }
 
+        // --- PASTORAL CARE LOGIC ---
+        async function loadPastoralCare() {
+            // 1. Get the last 2 service dates
+            const { data: datesData } = await supabaseClient.from('attendance').select('service_date').order('service_date', { ascending: false });
+            
+            const uniqueDates = [...new Set(datesData ? datesData.map(d => d.service_date) : [])].slice(0, 2);
+            
+            const atRiskContainer = document.getElementById('at-risk-container');
+            
+            if (uniqueDates.length === 2) {
+                // Find members who were 'Absent' for BOTH of the last 2 services
+                const { data: absentData } = await supabaseClient.from('attendance')
+                    .select('member_name, members(phone)')
+                    .in('service_date', uniqueDates)
+                    .eq('status', 'Absent');
+                
+                // Count absences
+                const absenceCounts = {};
+                absentData.forEach(record => {
+                    absenceCounts[record.member_name] = (absenceCounts[record.member_name] || 0) + 1;
+                });
+
+                // Filter for those with 2 absences
+                const atRiskMembers = Object.keys(absenceCounts).filter(name => absenceCounts[name] >= 2);
+                
+                if (atRiskMembers.length > 0) {
+                    atRiskContainer.innerHTML = `<p style="font-size:12px; color:#999; margin-bottom:10px;">These members have missed the last 2 services:</p>`;
+                    atRiskMembers.forEach(name => {
+                        const record = absentData.find(d => d.member_name === name);
+                        const phone = record.members ? record.members.phone : '';
+                        const cleanPhone = phone ? phone.replace(/\D/g,'') : '';
+                        const waLink = cleanPhone ? `https://wa.me/${cleanPhone}?text=Hello%20${name.split(' ')[0]},%20we%20missed%20you%20at%20church%20recently.%20Hope%20you%20are%20doing%20well!` : '#';
+                        
+                        atRiskContainer.innerHTML += `
+                            <div class="pastoral-card">
+                                <div class="pastoral-info">
+                                    <h4>${name}</h4>
+                                    <p>Missed last 2 services</p>
+                                </div>
+                                ${cleanPhone ? `<a href="${waLink}" target="_blank" class="btn-wa"><i class="fa-brands fa-whatsapp"></i> Message</a>` : '<span style="font-size:12px; color:#999;">No phone</span>'}
+                            </div>
+                        `;
+                    });
+                } else {
+                    atRiskContainer.innerHTML = `<p style="font-size:13px; color:#006400; margin-bottom:10px;"><i class="fa-solid fa-check-circle"></i> No members have missed 2 consecutive services.</p>`;
+                }
+            } else {
+                atRiskContainer.innerHTML = `<p style="font-size:13px; color:#999; margin-bottom:10px;">Not enough attendance records to calculate at-risk members.</p>`;
+            }
+
+            // 2. Pending First Timers
+            const pendingContainer = document.getElementById('pending-visitors-container');
+            const { data: pendingVisitors } = await supabaseClient.from('first_timers').select('*').eq('status', 'Pending').limit(3);
+            
+            if (pendingVisitors && pendingVisitors.length > 0) {
+                pendingContainer.innerHTML = `<p style="font-size:12px; color:#999; margin-top:15px; margin-bottom:10px;">First Timers waiting for a call:</p>`;
+                pendingVisitors.forEach(v => {
+                    const cleanPhone = v.phone ? v.phone.replace(/\D/g,'') : '';
+                    const waLink = cleanPhone ? `https://wa.me/${cleanPhone}?text=Hello%20${v.first_name},%20this%20is%20Pastor.%20Welcome%20to%20Arena%20of%20The%20Word!` : '#';
+                    
+                    pendingContainer.innerHTML += `
+                        <div class="pastoral-card" style="border-left-color: #D4AF37;">
+                            <div class="pastoral-info">
+                                <h4>${v.first_name} ${v.last_name}</h4>
+                                <p>First timer • ${v.invited_by || 'Unknown invite'}</p>
+                            </div>
+                            ${cleanPhone ? `<a href="${waLink}" target="_blank" class="btn-wa"><i class="fa-brands fa-whatsapp"></i> Message</a>` : '<span style="font-size:12px; color:#999;">No phone</span>'}
+                        </div>
+                    `;
+                });
+            }
+        }
+
         // --- NEW: EVENTS ---
         async function loadEvents() {
             const container = document.getElementById('events-container');
             const today = new Date().toISOString().split('T')[0];
-            
             const { data, error } = await supabaseClient.from('events').select('*').gte('event_date', today).order('event_date', { ascending: true }).limit(3);
             
             if (error || !data || data.length === 0) {
                 container.innerHTML = '<p style="color: #999; text-align: center;">No upcoming programmes scheduled.</p>';
                 return;
             }
-
             container.innerHTML = '';
             data.forEach(event => {
                 container.innerHTML += `
@@ -382,10 +472,7 @@
 
             const { data } = await supabaseClient.from('notifications').select('*').eq('recipient', currentUserName).order('created_at', { ascending: false });
             
-            if (!data || data.length === 0) {
-                body.innerHTML = '<p style="color:#999;">No notifications yet.</p>';
-                return;
-            }
+            if (!data || data.length === 0) { body.innerHTML = '<p style="color:#999;">No notifications yet.</p>'; return; }
 
             body.innerHTML = '';
             data.forEach(n => {
@@ -397,12 +484,11 @@
                 `;
             });
 
-            // Mark all as read
             await supabaseClient.from('notifications').update({ is_read: true }).eq('recipient', currentUserName);
             document.getElementById('notif-badge').style.display = 'none';
         }
 
-        // --- NEW: PROFILE UPDATING ---
+        // --- PROFILE UPDATING ---
         function openProfileModal() { document.getElementById('profileModal').style.display = 'flex'; }
         function closeProfileModal() { document.getElementById('profileModal').style.display = 'none'; }
 
@@ -413,10 +499,8 @@
             
             msg.textContent = "Saving..."; msg.style.color = "#D4AF37";
 
-            // Update Profile table
             await supabaseClient.from('profiles').update({ full_name: name }).eq('id', currentUserId);
             
-            // If Member, update their member record too
             if (currentUserRole === 'Member') {
                 await supabaseClient.from('members').update({ phone: phone }).eq('first_name', currentUserName.split(' ')[0]);
             }
@@ -501,7 +585,6 @@
             else { 
                 msgBox.value = ""; 
                 alert(`Message sent to ${recipient} successfully!`);
-                // Notify the recipient
                 await supabaseClient.from('notifications').insert([{
                     title: 'New Message', message: `${currentUserName} sent you a message.`, recipient: recipient, is_read: false
                 }]);
