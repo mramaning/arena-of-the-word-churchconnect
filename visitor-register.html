@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to Word Arena</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1a1a1a; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; color: white; padding: 20px; box-sizing: border-box; }
+        .box { background: #2a2a2a; padding: 30px; border-radius: 10px; width: 100%; max-width: 400px; border-top: 5px solid #D4AF37; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+        img { display: block; margin: 0 auto 15px auto; width: 80px; height: 80px; border-radius: 50%; border: 2px solid #D4AF37; object-fit: cover; }
+        h2 { text-align: center; color: #D4AF37; margin-bottom: 10px; }
+        p { text-align: center; font-size: 14px; color: #999; margin-bottom: 20px; }
+        input, select, button { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #4B0082; border-radius: 5px; box-sizing: border-box; background: #1a1a1a; color: white; }
+        button { background-color: #4B0082; color: #D4AF37; border: 1px solid #D4AF37; font-weight: bold; font-size: 16px; cursor: pointer; margin-top: 15px; }
+        button:hover { background-color: #3a0066; }
+        #message { text-align: center; margin-top: 15px; font-weight: bold; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <div class="box" id="formBox">
+        <img src="logo.jpg" alt="Logo">
+        <h2>Welcome to Word Arena!</h2>
+        <p>We are so glad you joined us today. Please fill this out so we can stay in touch.</p>
+        
+        <label>First Name</label>
+        <input type="text" id="firstName" placeholder="Enter your first name" required>
+
+        <label>Last Name</label>
+        <input type="text" id="lastName" placeholder="Enter your last name" required>
+
+        <label>Phone Number (WhatsApp)</label>
+        <input type="tel" id="phone" placeholder="Enter your phone number" required>
+
+        <label>Who invited you? (Optional)</label>
+        <input type="text" id="invitedBy" placeholder="e.g. Pastor, A friend...">
+
+        <button onclick="registerVisitor()" id="regBtn">Submit</button>
+        <p id="message"></p>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://jicllwruxiyzdpkejtaq.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_fXcxoM2F0834DkoaiVEgNw_dmveYxmv';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        async function registerVisitor() {
+            const fn = document.getElementById('firstName').value;
+            const ln = document.getElementById('lastName').value;
+            const ph = document.getElementById('phone').value;
+            const inv = document.getElementById('invitedBy').value;
+            const msg = document.getElementById('message');
+            const btn = document.getElementById('regBtn');
+
+            if(!fn || !ln || !ph) { alert("Please fill in all required fields."); return; }
+
+            btn.textContent = 'Submitting...'; btn.disabled = true;
+
+            // Save directly to the first_timers table
+            const { error } = await supabaseClient.from('first_timers').insert([{
+                first_name: fn,
+                last_name: ln,
+                phone: ph,
+                invited_by: inv || 'Walk-in',
+                status: 'Pending'
+            }]);
+
+            if (error) {
+                msg.textContent = "Error: " + error.message;
+                msg.style.color = 'red';
+                btn.textContent = 'Submit'; btn.disabled = false;
+            } else {
+                // Success! Hide the form and show a thank you message.
+                document.getElementById('formBox').innerHTML = `
+                    <img src="logo.jpg" alt="Logo">
+                    <h2 style="color: #25D366;">Thank You!</h2>
+                    <p style="color: white; font-size: 16px; line-height: 1.6;">Your details have been received. <br><br>We are so glad you came today, and we look forward to seeing you again!</p>
+                    <div style="text-align: center; font-size: 40px; color: #D4AF37; margin-top: 20px;">
+                        <i class="fa-solid fa-church"></i>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
