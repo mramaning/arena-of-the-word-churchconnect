@@ -65,11 +65,17 @@
         .giving-details { font-size: 14px; line-height: 1.8; color: #E6E6FA; }
         .giving-details strong { color: #D4AF37; }
 
-        /* Pastoral Care & Flock Styles */
+        /* Care & Flock Styles */
         .care-card { background: #2a2a2a; border-left: 5px solid #d9534f; padding: 15px; border-radius: 8px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #4B0082; border-right: 1px solid #4B0082; border-bottom: 1px solid #4B0082;}
         .care-info h4 { margin: 0 0 5px 0; color: #E6E6FA; }
         .care-info p { margin: 0; font-size: 12px; color: #999; }
         .btn-wa { background-color: #25D366; color: white; text-decoration: none; padding: 8px 12px; border-radius: 5px; font-size: 12px; font-weight: bold; display: inline-block; }
+
+        /* Secretary Desk Styles */
+        .secretary-desk { background: #2a2a2a; border-left: 5px solid #4B0082; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-top: 1px solid #4B0082; border-right: 1px solid #4B0082; border-bottom: 1px solid #4B0082;}
+        .secretary-desk h4 { margin: 0 0 10px 0; color: #D4AF37; font-size: 16px; }
+        .secretary-desk ul { margin: 0; padding-left: 20px; color: #E6E6FA; font-size: 14px; }
+        .secretary-desk li { margin-bottom: 8px; }
 
         .badge { position: absolute; top: -5px; right: -5px; background: #d9534f; color: white; font-size: 10px; font-weight: bold; border-radius: 50%; padding: 2px 5px; }
         
@@ -126,22 +132,33 @@
         <!-- ADMIN VIEW -->
         <div id="admin-view" style="display: none;">
             
-            <!-- PASTORAL CARE SECTION (Only for Pastor) -->
+            <!-- PASTORAL CARE (Pastor Only) -->
             <div id="pastoral-care-section" style="display: none; margin-bottom: 30px;">
                 <h3 class="section-title" style="border-bottom-color: #d9534f; color: #d9534f;">⚠️ Pastoral Care Needed</h3>
                 <div id="at-risk-container"></div>
                 <div id="pending-visitors-container"></div>
             </div>
 
-            <!-- LEADER FLOCK SECTION (Only for Leader) -->
+            <!-- LEADER FLOCK (Leader Only) -->
             <div id="leader-flock-section" style="display: none; margin-bottom: 30px;">
                 <h3 class="section-title">🐑 My Flock</h3>
-                
-                <!-- My members who missed last service -->
                 <div id="my-absent-container"></div>
-                
-                <!-- My members birthdays -->
                 <div id="my-birthdays-container" style="margin-top: 15px;"></div>
+            </div>
+
+            <!-- SECRETARY DESK (Secretary Only) -->
+            <div id="secretary-desk-section" style="display: none; margin-bottom: 30px;">
+                <h3 class="section-title">📁 Secretary's Desk</h3>
+                
+                <div class="secretary-desk" id="pending-reg-container">
+                    <h4><i class="fa-solid fa-user-clock"></i> Unregistered First Timers</h4>
+                    <p style="font-size: 13px; color: #999;">Checking database...</p>
+                </div>
+
+                <div class="secretary-desk" id="birthday-reminder-container">
+                    <h4><i class="fa-solid fa-cake-candles"></i> Birthdays This Week</h4>
+                    <p style="font-size: 13px; color: #999;">Checking database...</p>
+                </div>
             </div>
 
             <div class="stats-grid">
@@ -218,13 +235,11 @@
             </div>
         </div>
 
-        <!-- UPCOMING EVENTS (Visible to everyone) -->
         <h3 class="section-title" style="margin-top: 30px;">Upcoming Programmes</h3>
         <div class="list-container" id="events-container">
             <p style="color: #999; text-align: center;">Loading events...</p>
         </div>
 
-        <!-- UPCOMING (Visible to everyone) -->
         <h3 class="section-title">Church Updates</h3>
         <div class="list-container">
             <div class="list-item">
@@ -288,9 +303,7 @@
             currentUserName = profile && profile.full_name ? profile.full_name : session.user.email.split('@')[0]; 
             document.getElementById('userRoleDisplay').textContent = `Role: ${currentUserRole}`;
 
-            if (currentUserRole === 'Pastor') {
-                document.getElementById('nav-admin').style.display = 'block';
-            }
+            if (currentUserRole === 'Pastor') { document.getElementById('nav-admin').style.display = 'block'; }
 
             const now = new Date();
             document.getElementById('currentDateDisplay').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
@@ -321,13 +334,11 @@
                 document.getElementById('admin-view').style.display = 'block';
                 document.getElementById('member-view').style.display = 'none';
                 
-                // PASTORAL CARE LOGIC (Pastor Only)
                 if (currentUserRole === 'Pastor') {
                     document.getElementById('pastoral-care-section').style.display = 'block';
                     await loadPastoralCare();
                 }
 
-                // LEADER FLOCK LOGIC (Leader Only)
                 if (currentUserRole === 'Leader') {
                     document.getElementById('leader-flock-section').style.display = 'block';
                     document.getElementById('nav-attendance').style.display = 'none'; 
@@ -336,7 +347,9 @@
                     document.getElementById('leader-church-chart-container').style.display = 'block';
                     await loadLeaderFlock();
                 } else if (currentUserRole === 'Secretary') {
+                    document.getElementById('secretary-desk-section').style.display = 'block';
                     document.getElementById('analytics-section').style.display = 'none';
+                    await loadSecretaryDesk();
                 }
                 await loadAdminData();
             }
@@ -366,21 +379,58 @@
             document.getElementById('loading').style.display = 'none';
         }
 
+        // --- SECRETARY DESK LOGIC ---
+        async function loadSecretaryDesk() {
+            // 1. Unregistered First Timers (Those with status Pending)
+            const { data: pendingVisitors } = await supabaseClient.from('first_timers').select('first_name, last_name').eq('status', 'Pending');
+            const pendingContainer = document.getElementById('pending-reg-container');
+            
+            if (pendingVisitors && pendingVisitors.length > 0) {
+                pendingContainer.innerHTML = `<h4><i class="fa-solid fa-user-clock"></i> Unregistered First Timers</h4>
+                <p style="font-size: 12px; color: #999; margin-bottom: 10px;">These people are still marked as "Pending" and may need to be added to the main member list.</p>
+                <ul>${pendingVisitors.map(v => `<li>${v.first_name} ${v.last_name}</li>`).join('')}</ul>`;
+            } else {
+                pendingContainer.innerHTML = `<h4><i class="fa-solid fa-user-clock"></i> Unregistered First Timers</h4>
+                <p style="font-size: 13px; color: #006400;"><i class="fa-solid fa-check-circle"></i> All first timers have been processed.</p>`;
+            }
+
+            // 2. Birthdays This Week
+            const { data: allMembers } = await supabaseClient.from('members').select('first_name, last_name, date_of_birth');
+            let bNames = [];
+            if (allMembers) {
+                const today = new Date(); today.setHours(0,0,0,0);
+                allMembers.forEach(m => {
+                    if (m.date_of_birth) {
+                        const dob = new Date(m.date_of_birth);
+                        const bday = new Date(today.getFullYear(), dob.getMonth(), dob.getDate());
+                        if (bday < today) bday.setFullYear(today.getFullYear() + 1);
+                        const diff = Math.ceil(Math.abs(bday - today) / (1000 * 60 * 60 * 24));
+                        if (diff <= 7) { 
+                            const dateStr = bday.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+                            bNames.push(`${m.first_name} ${m.last_name} (${dateStr})`); 
+                        }
+                    }
+                });
+            }
+            
+            const bdayContainer = document.getElementById('birthday-reminder-container');
+            if (bNames.length > 0) {
+                bdayContainer.innerHTML = `<h4><i class="fa-solid fa-cake-candles"></i> Birthdays This Week</h4>
+                <ul>${bNames.map(n => `<li>${n}</li>`).join('')}</ul>`;
+            } else {
+                bdayContainer.innerHTML = `<h4><i class="fa-solid fa-cake-candles"></i> Birthdays This Week</h4>
+                <p style="font-size: 13px; color: #999;">No birthdays this week.</p>`;
+            }
+        }
+
         // --- LEADER FLOCK LOGIC ---
         async function loadLeaderFlock() {
-            // 1. Get the most recent service date
             const { data: datesData } = await supabaseClient.from('attendance').select('service_date').order('service_date', { ascending: false }).limit(1);
             const recentDate = datesData && datesData.length > 0 ? datesData[0].service_date : null;
-
             const absentContainer = document.getElementById('my-absent-container');
 
             if (recentDate) {
-                // Find MY members who were absent on that date
-                const { data: absentData } = await supabaseClient.from('attendance')
-                    .select('member_name, members(phone)')
-                    .eq('service_date', recentDate)
-                    .eq('leader_name', currentUserName)
-                    .eq('status', 'Absent');
+                const { data: absentData } = await supabaseClient.from('attendance').select('member_name, members(phone)').eq('service_date', recentDate).eq('leader_name', currentUserName).eq('status', 'Absent');
                 
                 if (absentData && absentData.length > 0) {
                     absentContainer.innerHTML = `<p style="font-size:12px; color:#999; margin-bottom:10px;">Your members who missed the last service (${recentDate}):</p>`;
@@ -391,10 +441,7 @@
                         
                         absentContainer.innerHTML += `
                             <div class="care-card">
-                                <div class="care-info">
-                                    <h4>${record.member_name}</h4>
-                                    <p>Missed service on ${recentDate}</p>
-                                </div>
+                                <div class="care-info"><h4>${record.member_name}</h4><p>Missed service on ${recentDate}</p></div>
                                 ${cleanPhone ? `<a href="${waLink}" target="_blank" class="btn-wa"><i class="fa-brands fa-whatsapp"></i> Message</a>` : '<span style="font-size:12px; color:#999;">No phone</span>'}
                             </div>
                         `;
@@ -406,7 +453,6 @@
                 absentContainer.innerHTML = `<p style="font-size:13px; color:#999; margin-bottom:10px;">No attendance records found yet.</p>`;
             }
 
-            // 2. My Members Birthdays
             const bdayContainer = document.getElementById('my-birthdays-container');
             const { data: myMembers } = await supabaseClient.from('members').select('first_name, date_of_birth').eq('assigned_leader', currentUserName);
             
@@ -427,16 +473,13 @@
             if (bCount > 0) {
                 bdayContainer.innerHTML = `
                     <div class="care-card" style="border-left-color: #D4AF37;">
-                        <div class="care-info">
-                            <h4><i class="fa-solid fa-cake-candles" style="color: #D4AF37;"></i> Birthdays This Week</h4>
-                            <p>${bNames.join(', ')}</p>
-                        </div>
+                        <div class="care-info"><h4><i class="fa-solid fa-cake-candles" style="color: #D4AF37;"></i> Birthdays This Week</h4><p>${bNames.join(', ')}</p></div>
                     </div>
                 `;
             }
         }
 
-        // --- PASTORAL CARE LOGIC (PASTOR) ---
+        // --- PASTORAL CARE (PASTOR) ---
         async function loadPastoralCare() {
             const { data: datesData } = await supabaseClient.from('attendance').select('service_date').order('service_date', { ascending: false });
             const uniqueDates = [...new Set(datesData ? datesData.map(d => d.service_date) : [])].slice(0, 2);
@@ -444,7 +487,6 @@
             
             if (uniqueDates.length === 2) {
                 const { data: absentData } = await supabaseClient.from('attendance').select('member_name, members(phone)').in('service_date', uniqueDates).eq('status', 'Absent');
-                
                 const absenceCounts = {};
                 absentData.forEach(record => { absenceCounts[record.member_name] = (absenceCounts[record.member_name] || 0) + 1; });
                 const atRiskMembers = Object.keys(absenceCounts).filter(name => absenceCounts[name] >= 2);
@@ -456,7 +498,6 @@
                         const phone = record.members ? record.members.phone : '';
                         const cleanPhone = phone ? phone.replace(/\D/g,'') : '';
                         const waLink = cleanPhone ? `https://wa.me/${cleanPhone}?text=Hello%20${name.split(' ')[0]},%20we%20missed%20you%20at%20church%20recently.%20Hope%20you%20are%20doing%20well!` : '#';
-                        
                         atRiskContainer.innerHTML += `
                             <div class="care-card">
                                 <div class="care-info"><h4>${name}</h4><p>Missed last 2 services</p></div>
@@ -479,7 +520,6 @@
                 pendingVisitors.forEach(v => {
                     const cleanPhone = v.phone ? v.phone.replace(/\D/g,'') : '';
                     const waLink = cleanPhone ? `https://wa.me/${cleanPhone}?text=Hello%20${v.first_name},%20this%20is%20Pastor.%20Welcome%20to%20Arena%20of%20The%20Word!` : '#';
-                    
                     pendingContainer.innerHTML += `
                         <div class="care-card" style="border-left-color: #D4AF37;">
                             <div class="care-info"><h4>${v.first_name} ${v.last_name}</h4><p>First timer • ${v.invited_by || 'Unknown invite'}</p></div>
@@ -495,24 +535,10 @@
             const container = document.getElementById('events-container');
             const today = new Date().toISOString().split('T')[0];
             const { data, error } = await supabaseClient.from('events').select('*').gte('event_date', today).order('event_date', { ascending: true }).limit(3);
-            
-            if (error || !data || data.length === 0) {
-                container.innerHTML = '<p style="color: #999; text-align: center;">No upcoming programmes scheduled.</p>';
-                return;
-            }
+            if (error || !data || data.length === 0) { container.innerHTML = '<p style="color: #999; text-align: center;">No upcoming programmes scheduled.</p>'; return; }
             container.innerHTML = '';
             data.forEach(event => {
-                container.innerHTML += `
-                    <div class="list-item">
-                        <div class="list-item-left">
-                            <i class="fa-solid fa-calendar-check list-icon"></i>
-                            <div>
-                                <div style="font-weight:bold; color:#E6E6FA;">${event.title}</div>
-                                <div style="font-size:12px; color:#999;">${event.event_date} at ${event.event_time || 'TBA'}</div>
-                            </div>
-                        </div>
-                    </div>
-                `;
+                container.innerHTML += `<div class="list-item"><div class="list-item-left"><i class="fa-solid fa-calendar-check list-icon"></i><div><div style="font-weight:bold; color:#E6E6FA;">${event.title}</div><div style="font-size:12px; color:#999;">${event.event_date} at ${event.event_time || 'TBA'}</div></div></div></div>`;
             });
         }
 
@@ -526,30 +552,17 @@
         }
 
         async function openNotifications() {
-            const modal = document.getElementById('notifModal');
-            const body = document.getElementById('notifBody');
-            modal.style.display = 'flex';
-            body.innerHTML = '<p>Loading...</p>';
-
+            const modal = document.getElementById('notifModal'); const body = document.getElementById('notifBody');
+            modal.style.display = 'flex'; body.innerHTML = '<p>Loading...</p>';
             const { data } = await supabaseClient.from('notifications').select('*').eq('recipient', currentUserName).order('created_at', { ascending: false });
-            
             if (!data || data.length === 0) { body.innerHTML = '<p style="color:#999;">No notifications yet.</p>'; return; }
-
             body.innerHTML = '';
-            data.forEach(n => {
-                body.innerHTML += `
-                    <div class="name-list-item" style="background: ${n.is_read ? 'transparent' : 'rgba(212, 175, 55, 0.1)'}; padding: 10px; border-radius: 5px;">
-                        <div style="font-weight:bold; color:#D4AF37;">${n.title}</div>
-                        <div style="font-size:13px; margin-top:5px;">${n.message}</div>
-                    </div>
-                `;
-            });
-
+            data.forEach(n => { body.innerHTML += `<div class="name-list-item" style="background: ${n.is_read ? 'transparent' : 'rgba(212, 175, 55, 0.1)'}; padding: 10px; border-radius: 5px;"><div style="font-weight:bold; color:#D4AF37;">${n.title}</div><div style="font-size:13px; margin-top:5px;">${n.message}</div></div>`; });
             await supabaseClient.from('notifications').update({ is_read: true }).eq('recipient', currentUserName);
             document.getElementById('notif-badge').style.display = 'none';
         }
 
-        // --- PROFILE UPDATING ---
+        // --- PROFILE ---
         function openProfileModal() { document.getElementById('profileModal').style.display = 'flex'; }
         function closeProfileModal() { document.getElementById('profileModal').style.display = 'none'; }
 
@@ -557,16 +570,10 @@
             const name = document.getElementById('profName').value;
             const phone = document.getElementById('profPhone').value;
             const msg = document.getElementById('profMsg');
-            
             msg.textContent = "Saving..."; msg.style.color = "#D4AF37";
             await supabaseClient.from('profiles').update({ full_name: name }).eq('id', currentUserId);
-            
-            if (currentUserRole === 'Member') {
-                await supabaseClient.from('members').update({ phone: phone }).eq('first_name', currentUserName.split(' ')[0]);
-            }
-
-            msg.textContent = "Profile updated successfully!";
-            msg.style.color = "green";
+            if (currentUserRole === 'Member') { await supabaseClient.from('members').update({ phone: phone }).eq('first_name', currentUserName.split(' ')[0]); }
+            msg.textContent = "Profile updated successfully!"; msg.style.color = "green";
             setTimeout(() => { closeProfileModal(); location.reload(); }, 1500);
         }
 
@@ -602,7 +609,6 @@
             if (currentUserRole !== 'Secretary') {
                 const { data: c1Data } = await supabaseClient.from('attendance').select('service_date, status').eq('status', 'Present').order('service_date');
                 renderChart('attendanceChart1', c1Data);
-
                 if (currentUserRole === 'Leader') {
                     const { data: c2Data } = await supabaseClient.from('attendance').select('service_date, status').eq('status', 'Present').eq('leader_name', currentUserName).order('service_date');
                     renderChart('attendanceChart2', c2Data);
@@ -626,28 +632,19 @@
             });
         }
 
-        // --- MEMBER MESSAGING ---
+        // --- MESSAGING ---
         async function sendMessage(type) {
             const msgBox = type === 'leader' ? document.getElementById('msg-leader') : document.getElementById('msg-pastor');
             const text = msgBox.value.trim();
             if (!text) return alert("Please type a message first.");
-
             const recipient = type === 'leader' ? userLeaderName : 'Pastor';
             if (recipient === 'Unassigned' || recipient === 'Not assigned yet') return alert("You don't have a leader assigned yet.");
-
             msgBox.disabled = true; msgBox.value = "Sending...";
-
-            const { error } = await supabaseClient.from('messages').insert([{
-                sender_name: currentUserName, sender_role: 'Member', recipient: recipient, message: text, status: 'Unread'
-            }]);
-
+            const { error } = await supabaseClient.from('messages').insert([{ sender_name: currentUserName, sender_role: 'Member', recipient: recipient, message: text, status: 'Unread' }]);
             if (error) { alert("Error sending message."); console.error(error); } 
             else { 
-                msgBox.value = ""; 
-                alert(`Message sent to ${recipient} successfully!`);
-                await supabaseClient.from('notifications').insert([{
-                    title: 'New Message', message: `${currentUserName} sent you a message.`, recipient: recipient, is_read: false
-                }]);
+                msgBox.value = ""; alert(`Message sent to ${recipient} successfully!`);
+                await supabaseClient.from('notifications').insert([{ title: 'New Message', message: `${currentUserName} sent you a message.`, recipient: recipient, is_read: false }]);
             }
             msgBox.disabled = false;
         }
