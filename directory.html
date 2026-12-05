@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Church Directory - Word Arena</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1a1a1a; margin: 0; padding: 20px; color: #E6E6FA; }
+        .header-container { position: relative; width: 100%; height: 120px; overflow: hidden; display: flex; align-items: center; justify-content: center; border-bottom: 3px solid #D4AF37; margin-bottom: 20px; }
+        .header-bg { position: absolute; top: -20px; left: -20px; width: calc(100% + 40px); height: calc(100% + 40px); background-image: url('logo.jpg'); background-size: cover; background-position: center; filter: blur(8px) brightness(0.4); z-index: 1; }
+        .header-glass { position: relative; z-index: 2; background: rgba(26, 26, 26, 0.7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); width: 90%; max-width: 500px; border-radius: 12px; border: 1px solid rgba(212, 175, 55, 0.3); padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); }
+        .header-glass h2 { margin: 0; font-size: 18px; color: #D4AF37; }
+        .back-btn { color: #E6E6FA; text-decoration: none; font-weight: bold; font-size: 14px; }
+        .back-btn:hover { color: #D4AF37; }
+
+        .container { max-width: 600px; margin: auto; }
+        
+        /* Search Bar */
+        .search-container { position: relative; margin-bottom: 20px; }
+        .search-container i { position: absolute; left: 15px; top: 15px; color: #D4AF37; }
+        .search-container input { width: 100%; padding: 12px 12px 12px 40px; border: 1px solid #4B0082; border-radius: 8px; box-sizing: border-box; background: #2a2a2a; color: white; font-size: 14px; }
+
+        /* Directory Styles */
+        .group-title { color: #D4AF37; font-size: 16px; margin-top: 25px; margin-bottom: 10px; border-bottom: 1px solid #4B0082; padding-bottom: 5px; }
+        .member-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .directory-card { background: #2a2a2a; padding: 15px; border-radius: 8px; border-left: 3px solid #D4AF37; border-top: 1px solid #333; border-right: 1px solid #333; border-bottom: 1px solid #333; }
+        .directory-name { font-weight: bold; color: #E6E6FA; font-size: 14px; }
+        
+        #loading { text-align: center; color: #999; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+    <div class="header-container">
+        <div class="header-bg"></div>
+        <div class="header-glass">
+            <a href="index.html" class="back-btn">← Dashboard</a>
+            <h2>Church Directory</h2>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="search-container">
+            <i class="fa-solid fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search by name or leader..." onkeyup="filterDirectory()">
+        </div>
+
+        <div id="directoryList">
+            <p id="loading">Loading directory...</p>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://jicllwruxiyzdpkejtaq.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_fXcxoM2F0834DkoaiVEgNw_dmveYxmv';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let allDirectoryMembers = [];
+
+        async function loadDirectory() {
+            // 1. Security Check
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) { window.location.href = 'login.html'; return; }
+
+            const listContainer = document.getElementById('directoryList');
+            
+            // 2. Fetch ONLY the safe columns (first_name, last_name, assigned_leader)
+            // We deliberately do NOT select phone or email here.
+            const { data, error } = await supabaseClient
+                .from('members')
+                .select('first_name, last_name, assigned_leader')
+                .eq('status', 'Active')
+                .order('assigned_leader', { ascending: true })
+                .order('first_name', { ascending: true });
+
+            if (error || data.length === 0) {
+                listContainer.innerHTML = '<p style="text-align:center; color:#999;">No members found.</p>';
+                return;
+            }
+
+            allDirectoryMembers = data;
+            renderDirectory(allDirectoryMembers);
+        }
+
+        function renderDirectory(membersToDisplay) {
+            const listContainer = document.getElementById('directoryList');
+            listContainer.innerHTML = ''; 
+
+            if (membersToDisplay.length === 0) {
+                listContainer.innerHTML = '<p style="text-align:center; color:#999;">No members match your search.</p>';
+                return;
+            }
+
+            // Group members by their leader
+            const grouped = {};
+            membersToDisplay.forEach(m => {
+                const leaderName = m.assigned_leader || 'Unassigned';
+                if (!grouped[leaderName]) grouped[leaderName] = [];
+                grouped[leaderName].push(m);
+            });
+
+            // Display them
+            for (const leader in grouped) {
+                const groupDiv = document.createElement('div');
+                groupDiv.innerHTML = `<h3 class="group-title"><i class="fa-solid fa-user-tie"></i> ${leader}'s Group</h3>`;
+                
+                const gridDiv = document.createElement('div');
+                gridDiv.className = 'member-grid';
+
+                grouped[leader].forEach(m => {
+                    gridDiv.innerHTML += `
+                        <div class="directory-card">
+                            <div class="directory-name">${m.first_name} ${m.last_name}</div>
+                        </div>
+                    `;
+                });
+
+                groupDiv.appendChild(gridDiv);
+                listContainer.appendChild(groupDiv);
+            }
+        }
+
+        function filterDirectory() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            const filtered = allDirectoryMembers.filter(m => {
+                const fullName = `${m.first_name} ${m.last_name}`.toLowerCase();
+                const leader = m.assigned_leader ? m.assigned_leader.toLowerCase() : '';
+                return fullName.includes(searchTerm) || leader.includes(searchTerm);
+            });
+
+            renderDirectory(filtered);
+        }
+
+        loadDirectory();
+    </script>
+</body>
+</html>
