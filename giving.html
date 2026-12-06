@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Giving - Word Arena</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1a1a1a; margin: 0; padding: 20px; color: #E6E6FA; }
+        .header-container { position: relative; width: 100%; height: 120px; overflow: hidden; display: flex; align-items: center; justify-content: center; border-bottom: 3px solid #D4AF37; margin-bottom: 20px; }
+        .header-bg { position: absolute; top: -20px; left: -20px; width: calc(100% + 40px); height: calc(100% + 40px); background-image: url('logo.jpg'); background-size: cover; background-position: center; filter: blur(8px) brightness(0.4); z-index: 1; }
+        .header-glass { position: relative; z-index: 2; background: rgba(26, 26, 26, 0.7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); width: 90%; max-width: 500px; border-radius: 12px; border: 1px solid rgba(212, 175, 55, 0.3); padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); }
+        .header-glass h2 { margin: 0; font-size: 18px; color: #D4AF37; }
+        .back-btn { color: #E6E6FA; text-decoration: none; font-weight: bold; font-size: 14px; }
+        .back-btn:hover { color: #D4AF37; }
+        
+        .container { max-width: 600px; margin: auto; background: #2a2a2a; padding: 20px; border-radius: 10px; border: 1px solid #4B0082; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        input, select, button { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #4B0082; border-radius: 5px; box-sizing: border-box; background: #1a1a1a; color: white; }
+        button { background: linear-gradient(135deg, #4B0082 0%, #2a004d 100%); color: #D4AF37; border: 1px solid #D4AF37; font-weight: bold; cursor: pointer; font-size: 16px; padding: 15px; }
+        button:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(212, 175, 55, 0.3); }
+    </style>
+</head>
+<body>
+
+    <div class="header-container">
+        <div class="header-bg"></div>
+        <div class="header-glass">
+            <a href="index.html" class="back-btn">← Dashboard</a>
+            <h2>Log Giving</h2>
+        </div>
+    </div>
+
+    <div class="container">
+        <h3 style="color: #D4AF37; margin-top: 0;">Record a Donation</h3>
+        
+        <label>Select Member</label>
+        <select id="givingMember">
+            <option value="">Loading members...</option>
+        </select>
+
+        <label>Amount (GHS)</label>
+        <input type="number" id="givingAmount" placeholder="e.g. 50" required>
+
+        <label>Category</label>
+        <select id="givingCategory">
+            <option value="Tithe">Tithe</option>
+            <option value="Offering">Offering</option>
+            <option value="Building Fund">Building Fund</option>
+            <option value="Special Seed">Special Seed</option>
+        </select>
+
+        <label>Date</label>
+        <input type="date" id="givingDate" required>
+
+        <button onclick="saveGiving()" id="saveBtn">Save Donation</button>
+        <p id="message" style="text-align: center; font-weight: bold; margin-top: 15px;"></p>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://jicllwruxiyzdpkejtaq.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_fXcxoM2F0834DkoaiVEgNw_dmveYxmv';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        document.getElementById('givingDate').valueAsDate = new Date();
+
+        async function loadMembers() {
+            // Security Check: Only Pastor/Secretary
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) { window.location.href = 'login.html'; return; }
+            
+            const { data: profile } = await supabaseClient.from('profiles').select('role').eq('id', session.user.id).single();
+            if (profile.role !== 'Pastor' && profile.role !== 'Secretary') {
+                alert("Access Denied: Only Pastors and Secretaries can log giving.");
+                window.location.href = 'index.html'; 
+                return;
+            }
+
+            const select = document.getElementById('givingMember');
+            const { data, error } = await supabaseClient.from('members').select('first_name, last_name').eq('status', 'Active').order('first_name');
+            
+            if (data && data.length > 0) {
+                select.innerHTML = '<option value="">-- Choose a member --</option>';
+                data.forEach(m => {
+                    select.innerHTML += `<option value="${m.first_name} ${m.last_name}">${m.first_name} ${m.last_name}</option>`;
+                });
+            } else {
+                select.innerHTML = '<option value="">No active members found</option>';
+            }
+        }
+
+        async function saveGiving() {
+            const member = document.getElementById('givingMember').value;
+            const amount = document.getElementById('givingAmount').value;
+            const category = document.getElementById('givingCategory').value;
+            const date = document.getElementById('givingDate').value;
+            const msg = document.getElementById('message');
+            const btn = document.getElementById('saveBtn');
+
+            if (!member || !amount || !date) { alert("Please fill out all fields."); return; }
+
+            btn.textContent = 'Saving...'; btn.disabled = true;
+
+            const { error } = await supabaseClient.from('giving').insert([{
+                member_name: member,
+                amount: parseFloat(amount),
+                category: category,
+                giving_date: date
+            }]);
+
+            if (error) {
+                msg.textContent = "Error saving record."; msg.style.color = 'red'; console.error(error);
+            } else {
+                msg.textContent = `Recorded GHS ${amount} from ${member}!`; msg.style.color = 'green';
+                document.getElementById('givingAmount').value = '';
+            }
+            btn.textContent = 'Save Donation'; btn.disabled = false;
+        }
+
+        loadMembers();
+    </script>
+</body>
+</html>
