@@ -34,21 +34,25 @@
         .welcome-section h2 { margin: 0 0 5px 0; color: #D4AF37; font-size: 24px; }
         .welcome-section p { margin: 0; color: #999; font-size: 14px; }
 
-        /* BIRTHDAY BANNER */
         .birthday-banner { background: linear-gradient(135deg, #D4AF37 0%, #4B0082 100%); border-radius: 12px; padding: 15px; margin-bottom: 25px; display: flex; align-items: center; gap: 15px; box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4); color: white; animation: pulse 2s infinite; }
         @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
         .birthday-banner i { font-size: 30px; color: #fff; }
         .birthday-banner h3 { margin: 0; font-size: 18px; }
         .birthday-banner p { margin: 5px 0 0 0; font-size: 14px; }
         
-        /* Stats */
+        /* Personal Stats (Visible to Leader & Member) */
+        .personal-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px; }
+        .personal-stat-card { background: #2a2a2a; padding: 20px; border-radius: 12px; border: 1px solid #4B0082; display: flex; flex-direction: column; justify-content: center; }
+        .personal-stat-card h4 { color: #D4AF37; margin-top: 0; margin-bottom: 5px; }
+        .personal-stat-card p { font-size: 12px; color: #999; margin-bottom: 15px; }
+        .personal-stat-value { font-size: 32px; font-weight: bold; color: #D4AF37; margin-bottom: 5px; }
+
         .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 30px; }
         .stat-card { background: #2a2a2a; padding: 20px; border-radius: 12px; border: 1px solid #4B0082; box-shadow: 0 4px 6px rgba(0,0,0,0.3); position: relative; overflow: hidden; cursor: pointer; }
         .stat-card i { position: absolute; right: 15px; top: 15px; font-size: 40px; color: rgba(212, 175, 55, 0.15); }
         .stat-title { font-size: 12px; color: #999; text-transform: uppercase; margin-bottom: 10px; }
         .stat-value { font-size: 28px; font-weight: bold; color: #D4AF37; }
 
-        /* Navigation */
         .nav-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 30px; }
         .nav-card { background: #2a2a2a; padding: 15px; border-radius: 12px; text-align: center; text-decoration: none; color: #D4AF37; font-weight: bold; border: 1px solid #4B0082; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 90px; transition: all 0.3s ease; cursor: pointer; }
         .nav-card:hover { background: #3a3a3a; border-color: #D4AF37; transform: translateY(-2px); }
@@ -70,11 +74,6 @@
         .message-box h4 { color: #D4AF37; margin-top: 0; margin-bottom: 15px; }
         textarea { width: 100%; padding: 10px; border: 1px solid #4B0082; border-radius: 5px; background: #1a1a1a; color: white; font-family: inherit; height: 80px; resize: vertical; margin-bottom: 10px; box-sizing: border-box;}
         .btn-send { background: #4B0082; color: #D4AF37; border: 1px solid #D4AF37; padding: 8px; font-weight: bold; cursor: pointer; border-radius: 5px; width: 100%; }
-        
-        .giving-box { background: #2a2a2a; border-left: 5px solid #D4AF37; padding: 20px; border-radius: 8px; margin-bottom: 30px; border-top: 1px solid #4B0082; border-right: 1px solid #4B0082; border-bottom: 1px solid #4B0082;}
-        .giving-box h4 { color: #D4AF37; margin-top: 0; margin-bottom: 10px; }
-        .giving-details { font-size: 14px; line-height: 1.8; color: #E6E6FA; }
-        .giving-details strong { color: #D4AF37; }
 
         .care-card { background: #2a2a2a; border-left: 5px solid #d9534f; padding: 15px; border-radius: 8px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #4B0082; border-right: 1px solid #4B0082; border-bottom: 1px solid #4B0082;}
         .care-info h4 { margin: 0 0 5px 0; color: #E6E6FA; }
@@ -130,7 +129,6 @@
 
     <div class="main-container">
         
-        <!-- BIRTHDAY BANNER (Hidden by default, shown by JS) -->
         <div class="birthday-banner" id="birthdayBanner" style="display: none;">
             <i class="fa-solid fa-cake-candles"></i>
             <div>
@@ -142,6 +140,27 @@
         <div class="welcome-section">
             <h2 id="greeting">Loading...</h2>
             <p id="sub-greeting">Here is what is happening in the church today.</p>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- PERSONAL VIEW (Visible to Leaders & Members) -->
+        <!-- ========================================== -->
+        <div id="personal-view" style="display: none; margin-bottom: 30px;">
+            <div class="personal-stats-grid">
+                <div class="personal-stat-card" style="border-left: 5px solid #D4AF37;">
+                    <h4><i class="fa-solid fa-clipboard-user"></i> My Attendance</h4>
+                    <p>This month</p>
+                    <div class="personal-stat-value" id="my-attendance-count">0</div>
+                    <p style="margin: 0; color: #E6E6FA;">Services attended</p>
+                </div>
+
+                <div class="personal-stat-card" style="border-left: 5px solid #D4AF37;">
+                    <h4><i class="fa-solid fa-hand-holding-dollar"></i> My Giving</h4>
+                    <p>Total this year</p>
+                    <div class="personal-stat-value" id="my-giving-total">GHS 0</div>
+                    <p style="margin: 0; color: #E6E6FA;">Giving history</p>
+                </div>
+            </div>
         </div>
 
         <!-- ADMIN VIEW -->
@@ -194,27 +213,11 @@
             </div>
         </div>
 
-        <!-- MEMBER VIEW -->
+        <!-- MEMBER EXCLUSIVE VIEW -->
         <div id="member-view" style="display: none;">
             <div class="verse-box">
                 <div class="verse-text" id="verse-text">"Loading verse..."</div>
                 <div class="verse-ref" id="verse-ref">- Loading</div>
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px;">
-                <div class="message-box" style="border-left: 5px solid #D4AF37; display: flex; flex-direction: column; justify-content: center;">
-                    <h4 style="margin-bottom: 5px;"><i class="fa-solid fa-clipboard-user"></i> My Attendance</h4>
-                    <p style="font-size: 12px; color: #999; margin-bottom: 15px;">This month</p>
-                    <div style="font-size: 32px; font-weight: bold; color: #D4AF37; margin-bottom: 5px;" id="my-attendance-count">0</div>
-                    <p style="font-size: 13px; color: #E6E6FA; margin: 0;">Services attended</p>
-                </div>
-
-                <div class="giving-box" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: center;">
-                    <h4 style="margin-bottom: 5px;"><i class="fa-solid fa-hand-holding-dollar"></i> My Giving</h4>
-                    <p style="font-size: 12px; color: #999; margin-bottom: 10px;">Total this year</p>
-                    <div style="font-size: 32px; font-weight: bold; color: #D4AF37; margin-bottom: 5px;" id="my-giving-total">GHS 0</div>
-                    <p style="font-size: 13px; color: #E6E6FA; margin: 0;">Giving history</p>
-                </div>
             </div>
 
             <h3 class="section-title">Direct Messages</h3>
@@ -252,25 +255,9 @@
 
     <!-- MODALS -->
     <div class="modal" id="statModal"><div class="modal-content"><div class="modal-header"><h3 id="modalTitle">Names</h3><button class="close-btn" onclick="closeStatModal()"><i class="fa-solid fa-xmark"></i></button></div><div id="modalBody"></div></div></div>
-    
     <div class="modal" id="profileModal"><div class="modal-content"><div class="modal-header"><h3>Update My Profile</h3><button class="close-btn" onclick="closeProfileModal()"><i class="fa-solid fa-xmark"></i></button></div><label>Full Name</label><input type="text" id="profName" style="width:100%; padding:10px; margin:10px 0; background:#1a1a1a; color:white; border:1px solid #4B0082; border-radius:5px;"><label>Phone Number</label><input type="text" id="profPhone" style="width:100%; padding:10px; margin:10px 0; background:#1a1a1a; color:white; border:1px solid #4B0082; border-radius:5px;"><button class="btn-send" onclick="updateProfile()" style="margin-top:10px;">Save Changes</button><p id="profMsg" style="text-align:center; font-weight:bold; margin-top:10px;"></p></div></div>
-    
     <div class="modal" id="notifModal"><div class="modal-content"><div class="modal-header"><h3>Notifications</h3><button class="close-btn" onclick="document.getElementById('notifModal').style.display='none'"><i class="fa-solid fa-xmark"></i></button></div><div id="notifBody"><p style="color:#999;">No new notifications.</p></div></div></div>
-    
-    <!-- EVENT MODAL (Pastor Only) -->
-    <div class="modal" id="eventModal">
-        <div class="modal-content">
-            <div class="modal-header"><h3>Add New Event</h3><button class="close-btn" onclick="closeEventModal()"><i class="fa-solid fa-xmark"></i></button></div>
-            <label>Event Title</label>
-            <input type="text" id="eventTitle" placeholder="e.g. All-Night Prayer">
-            <label>Date</label>
-            <input type="date" id="eventDate">
-            <label>Time</label>
-            <input type="time" id="eventTime">
-            <button class="btn-send" onclick="saveEvent()" style="margin-top:10px;">Save Event</button>
-            <p id="eventMsg" style="text-align:center; font-weight:bold; margin-top:10px;"></p>
-        </div>
-    </div>
+    <div class="modal" id="eventModal"><div class="modal-content"><div class="modal-header"><h3>Add New Event</h3><button class="close-btn" onclick="closeEventModal()"><i class="fa-solid fa-xmark"></i></button></div><label>Event Title</label><input type="text" id="eventTitle" placeholder="e.g. All-Night Prayer"><label>Date</label><input type="date" id="eventDate"><label>Time</label><input type="time" id="eventTime"><button class="btn-send" onclick="saveEvent()" style="margin-top:10px;">Save Event</button><p id="eventMsg" style="text-align:center; font-weight:bold; margin-top:10px;"></p></div></div>
 
     <script>
         const SUPABASE_URL = 'https://jicllwruxiyzdpkejtaq.supabase.co';
@@ -297,7 +284,7 @@
 
             if (currentUserRole === 'Pastor') { 
                 document.getElementById('nav-admin').style.display = 'block'; 
-                document.getElementById('nav-add-event').style.display = 'flex'; // Show Add Event Button
+                document.getElementById('nav-add-event').style.display = 'flex'; 
             }
 
             const now = new Date();
@@ -314,7 +301,7 @@
             if (bdayData) {
                 bdayData.forEach(m => {
                     if (m.date_of_birth) {
-                        const dob = m.date_of_birth.split('-'); // YYYY-MM-DD
+                        const dob = m.date_of_birth.split('-'); 
                         const memberMMDD = `${dob[1]}-${dob[2]}`;
                         if (memberMMDD === todayMMDD) {
                             birthdaysToday.push(`${m.first_name} ${m.last_name}`);
@@ -330,6 +317,7 @@
 
             // --- ROLE LOGIC ---
             if (currentUserRole === 'Member') {
+                document.getElementById('personal-view').style.display = 'block';
                 document.getElementById('admin-view').style.display = 'none';
                 document.getElementById('member-view').style.display = 'block';
                 document.getElementById('sub-greeting').textContent = "Welcome to your personal church dashboard.";
@@ -352,6 +340,13 @@
                 document.getElementById('admin-view').style.display = 'block';
                 document.getElementById('member-view').style.display = 'none';
                 
+                // Leaders & Secretaries get personal stats too
+                if (currentUserRole === 'Leader' || currentUserRole === 'Secretary') {
+                    document.getElementById('personal-view').style.display = 'block';
+                    fetchMyAttendance(currentUserName);
+                    fetchMyGiving(currentUserName);
+                }
+
                 if (currentUserRole === 'Pastor') {
                     document.getElementById('pastoral-care-section').style.display = 'block';
                     await loadPastoralCare();
@@ -375,47 +370,27 @@
 
             loadNotifications();
             loadEvents();
-
             document.getElementById('loading').style.display = 'none';
         }
 
-        // --- EVENTS MANAGEMENT ---
-        async function loadEvents() {
-            const container = document.getElementById('events-container');
-            const today = new Date().toISOString().split('T')[0];
-            const { data, error } = await supabaseClient.from('events').select('*').gte('event_date', today).order('event_date', { ascending: true }).limit(3);
-            if (error || !data || data.length === 0) { container.innerHTML = '<p style="color: #999; text-align: center;">No upcoming programmes scheduled.</p>'; return; }
-            container.innerHTML = '';
-            data.forEach(event => {
-                container.innerHTML += `<div class="list-item"><div class="list-item-left"><i class="fa-solid fa-calendar-check list-icon"></i><div><div style="font-weight:bold; color:#E6E6FA;">${event.title}</div><div style="font-size:12px; color:#999;">${event.event_date} at ${event.event_time || 'TBA'}</div></div></div></div>`;
-            });
+        // --- MEMBER & LEADER PERSONAL DATA ---
+        async function fetchMyAttendance(memberName) {
+            const now = new Date(); const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+            const { count, error } = await supabaseClient.from('attendance').select('*', { count: 'exact', head: true }).eq('member_name', memberName).eq('status', 'Present').gte('service_date', startOfMonth.split('T')[0]);
+            if (!error) document.getElementById('my-attendance-count').textContent = count || 0;
         }
 
-        function openEventModal() { document.getElementById('eventModal').style.display = 'flex'; }
-        function closeEventModal() { document.getElementById('eventModal').style.display = 'none'; }
-
-        async function saveEvent() {
-            const title = document.getElementById('eventTitle').value;
-            const date = document.getElementById('eventDate').value;
-            const time = document.getElementById('eventTime').value;
-            const msg = document.getElementById('eventMsg');
-
-            if (!title || !date) { alert("Please enter a title and date."); return; }
-            msg.textContent = "Saving..."; msg.style.color = "#D4AF37";
-
-            const { error } = await supabaseClient.from('events').insert([{ title: title, event_date: date, event_time: time, description: '' }]);
-
-            if (error) { msg.textContent = "Error saving event."; msg.style.color = "red"; console.error(error); } 
-            else { 
-                msg.textContent = "Event added successfully!"; msg.style.color = "green"; 
-                document.getElementById('eventTitle').value = ''; 
-                loadEvents(); 
-                setTimeout(closeEventModal, 1500); 
+        async function fetchMyGiving(memberName) {
+            const now = new Date();
+            const startOfYear = new Date(now.getFullYear(), 0, 1).toISOString();
+            const { data, error } = await supabaseClient.from('giving').select('amount').eq('member_name', memberName).gte('giving_date', startOfYear.split('T')[0]);
+            if (!error && data) {
+                const total = data.reduce((sum, record) => sum + Number(record.amount), 0);
+                document.getElementById('my-giving-total').textContent = `GHS ${total.toFixed(2)}`;
             }
         }
 
-        // ... (The rest of your existing JS functions remain exactly the same) ...
-
+        // --- REST OF ADMIN FUNCTIONS REMAIN EXACTLY THE SAME ---
         async function loadSecretaryDesk() {
             const { data: pendingVisitors } = await supabaseClient.from('first_timers').select('first_name, last_name').eq('status', 'Pending');
             const pendingContainer = document.getElementById('pending-reg-container');
@@ -512,6 +487,32 @@
             }
         }
 
+        async function loadEvents() {
+            const container = document.getElementById('events-container');
+            const today = new Date().toISOString().split('T')[0];
+            const { data, error } = await supabaseClient.from('events').select('*').gte('event_date', today).order('event_date', { ascending: true }).limit(3);
+            if (error || !data || data.length === 0) { container.innerHTML = '<p style="color: #999; text-align: center;">No upcoming programmes scheduled.</p>'; return; }
+            container.innerHTML = '';
+            data.forEach(event => {
+                container.innerHTML += `<div class="list-item"><div class="list-item-left"><i class="fa-solid fa-calendar-check list-icon"></i><div><div style="font-weight:bold; color:#E6E6FA;">${event.title}</div><div style="font-size:12px; color:#999;">${event.event_date} at ${event.event_time || 'TBA'}</div></div></div></div>`;
+            });
+        }
+
+        function openEventModal() { document.getElementById('eventModal').style.display = 'flex'; }
+        function closeEventModal() { document.getElementById('eventModal').style.display = 'none'; }
+
+        async function saveEvent() {
+            const title = document.getElementById('eventTitle').value;
+            const date = document.getElementById('eventDate').value;
+            const time = document.getElementById('eventTime').value;
+            const msg = document.getElementById('eventMsg');
+            if (!title || !date) { alert("Please enter a title and date."); return; }
+            msg.textContent = "Saving..."; msg.style.color = "#D4AF37";
+            const { error } = await supabaseClient.from('events').insert([{ title: title, event_date: date, event_time: time, description: '' }]);
+            if (error) { msg.textContent = "Error saving event."; msg.style.color = "red"; console.error(error); } 
+            else { msg.textContent = "Event added successfully!"; msg.style.color = "green"; document.getElementById('eventTitle').value = ''; loadEvents(); setTimeout(closeEventModal, 1500); }
+        }
+
         async function loadNotifications() {
             const { data } = await supabaseClient.from('notifications').select('*').eq('recipient', currentUserName).eq('is_read', false);
             if (data && data.length > 0) { document.getElementById('notif-badge').style.display = 'inline-block'; document.getElementById('notif-badge').textContent = data.length; }
@@ -538,22 +539,6 @@
             if (currentUserRole === 'Member') { await supabaseClient.from('members').update({ phone: phone }).eq('first_name', currentUserName.split(' ')[0]); }
             msg.textContent = "Profile updated successfully!"; msg.style.color = "green";
             setTimeout(() => { closeProfileModal(); location.reload(); }, 1500);
-        }
-
-        async function fetchMyAttendance(memberName) {
-            const now = new Date(); const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
-            const { count, error } = await supabaseClient.from('attendance').select('*', { count: 'exact', head: true }).eq('member_name', memberName).eq('status', 'Present').gte('service_date', startOfMonth.split('T')[0]);
-            if (!error) document.getElementById('my-attendance-count').textContent = count || 0;
-        }
-
-        async function fetchMyGiving(memberName) {
-            const now = new Date();
-            const startOfYear = new Date(now.getFullYear(), 0, 1).toISOString();
-            const { data, error } = await supabaseClient.from('giving').select('amount').eq('member_name', memberName).gte('giving_date', startOfYear.split('T')[0]);
-            if (!error && data) {
-                const total = data.reduce((sum, record) => sum + Number(record.amount), 0);
-                document.getElementById('my-giving-total').textContent = `GHS ${total.toFixed(2)}`;
-            }
         }
 
         async function loadAdminData() {
