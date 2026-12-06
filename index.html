@@ -196,7 +196,8 @@
                 <a href="giving.html" class="nav-card" id="nav-giving" style="border-color: #D4AF37;"><i class="fa-solid fa-hand-holding-dollar"></i>Log Giving</a>
                 <a href="inbox.html" class="nav-card" id="nav-inbox" style="border-color: #D4AF37;"><i class="fa-solid fa-envelope"></i>My Inbox</a>
                 <a href="announcements.html" class="nav-card" id="nav-announcements" style="grid-column: span 2;"><i class="fa-solid fa-bullhorn"></i>Announcements</a>
-                <div class="nav-card" id="nav-devotionals" onclick="window.location.href='devotionals.html'" style="grid-column: span 2; border-color: #D4AF37; display: none;"><i class="fa-solid fa-book-bible"></i>Manage Devotionals</div>
+                <a href="devotionals.html" class="nav-card" id="nav-read-devotionals" style="grid-column: span 2; border-color: #D4AF37; display: none;"><i class="fa-solid fa-book-bible"></i>Read Devotionals</a>
+                <div class="nav-card" id="nav-manage-devotionals" onclick="window.location.href='devotionals.html'" style="grid-column: span 2; border-color: #D4AF37; display: none;"><i class="fa-solid fa-book-bible"></i>Manage Devotionals</div>
                 <div class="nav-card" id="nav-add-event" onclick="openEventModal()" style="grid-column: span 2; display: none;"><i class="fa-solid fa-calendar-plus"></i>Add Event</div>
             </div>
 
@@ -208,7 +209,6 @@
                     <div class="chart-container"><canvas id="attendanceChart2"></canvas></div>
                 </div>
                 
-                <!-- NEW: PASTOR ADVANCED ANALYTICS -->
                 <div id="pastor-charts-section" style="display: none;">
                     <h3 class="section-title">Giving Analytics (This Year)</h3>
                     <div class="chart-container"><canvas id="givingChart"></canvas></div>
@@ -292,8 +292,10 @@
             if (currentUserRole === 'Pastor') { 
                 document.getElementById('nav-admin').style.display = 'block'; 
                 document.getElementById('nav-add-event').style.display = 'flex'; 
-                document.getElementById('nav-devotionals').style.display = 'flex';
+                document.getElementById('nav-manage-devotionals').style.display = 'flex';
                 document.getElementById('pastor-charts-section').style.display = 'block';
+            } else if (currentUserRole === 'Leader' || currentUserRole === 'Secretary') {
+                document.getElementById('nav-read-devotionals').style.display = 'flex';
             }
 
             const now = new Date();
@@ -337,26 +339,22 @@
                 }
                 document.getElementById('profName').value = currentUserName;
                 
-                fetchDailyDevotional(); // NEW: Fetch from database
+                fetchDailyDevotional();
                 fetchMyAttendance(currentUserName);
                 fetchMyGiving(currentUserName);
             } else {
                 document.getElementById('admin-view').style.display = 'block';
-                document.getElementById('member-view').style.display = 'none';
                 
-                if (currentUserRole === 'Leader' || currentUserRole === 'Secretary') {
+                if (currentUserRole === 'Leader') {
+                    // Show Personal Stats for Leaders
                     document.getElementById('personal-view').style.display = 'block';
+                    document.getElementById('member-view').style.display = 'block'; // Show devotional box
+                    document.getElementById('sub-greeting').textContent = "Here is what is happening in the church today.";
+                    
+                    fetchDailyDevotional();
                     fetchMyAttendance(currentUserName);
                     fetchMyGiving(currentUserName);
-                }
-
-                if (currentUserRole === 'Pastor') {
-                    document.getElementById('pastoral-care-section').style.display = 'block';
-                    await loadPastoralCare();
-                    await loadPastorCharts(); // NEW: Load advanced analytics
-                }
-
-                if (currentUserRole === 'Leader') {
+                    
                     document.getElementById('leader-flock-section').style.display = 'block';
                     document.getElementById('nav-attendance').style.display = 'none'; 
                     document.getElementById('nav-first-timers').style.display = 'none'; 
@@ -368,6 +366,10 @@
                     document.getElementById('secretary-desk-section').style.display = 'block';
                     document.getElementById('analytics-section').style.display = 'none';
                     await loadSecretaryDesk();
+                } else if (currentUserRole === 'Pastor') {
+                    document.getElementById('pastoral-care-section').style.display = 'block';
+                    await loadPastoralCare();
+                    await loadPastorCharts();
                 }
                 await loadAdminData();
             }
@@ -377,13 +379,10 @@
             document.getElementById('loading').style.display = 'none';
         }
 
-        // --- NEW: FETCH DAILY DEVOTIONAL ---
         async function fetchDailyDevotional() {
             const today = new Date().toISOString().split('T')[0];
-            // Try to get today's devotional first
             let { data } = await supabaseClient.from('devotionals').select('*').eq('devotional_date', today).single();
             
-            // If no devotional for today, get the most recent one
             if (!data) {
                 const { data: recent } = await supabaseClient.from('devotionals').select('*').order('devotional_date', { ascending: false }).limit(1);
                 if (recent && recent.length > 0) data = recent[0];
@@ -399,9 +398,7 @@
             }
         }
 
-        // --- NEW: PASTOR ADVANCED CHARTS ---
         async function loadPastorCharts() {
-            // 1. Giving Bar Chart
             const now = new Date();
             const startOfYear = new Date(now.getFullYear(), 0, 1).toISOString();
             const { data: givingData } = await supabaseClient.from('giving').select('amount, giving_date').gte('giving_date', startOfYear.split('T')[0]);
@@ -423,7 +420,6 @@
                 options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#333' }, ticks: { color: '#999' } }, x: { grid: { display: false }, ticks: { color: '#999' } } } }
             });
 
-            // 2. Attendance Pie Chart (Last Sunday)
             const { data: datesData } = await supabaseClient.from('attendance').select('service_date').order('service_date', { ascending: false }).limit(1);
             if (datesData && datesData.length > 0) {
                 const lastDate = datesData[0].service_date;
@@ -447,7 +443,6 @@
             }
         }
 
-        // --- PERSONAL STATS ---
         async function fetchMyAttendance(memberName) {
             const now = new Date(); const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
             const { count, error } = await supabaseClient.from('attendance').select('*', { count: 'exact', head: true }).eq('member_name', memberName).eq('status', 'Present').gte('service_date', startOfMonth.split('T')[0]);
@@ -464,7 +459,6 @@
             }
         }
 
-        // --- REST OF THE FUNCTIONS ---
         async function loadSecretaryDesk() {
             const { data: pendingVisitors } = await supabaseClient.from('first_timers').select('first_name, last_name').eq('status', 'Pending');
             const pendingContainer = document.getElementById('pending-reg-container');
