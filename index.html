@@ -39,8 +39,7 @@
         .birthday-banner i { font-size: 30px; color: #fff; }
         .birthday-banner h3 { margin: 0; font-size: 18px; }
         .birthday-banner p { margin: 5px 0 0 0; font-size: 14px; }
-        
-        /* Personal Stats (Visible to Leader & Member) */
+
         .personal-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px; }
         .personal-stat-card { background: #2a2a2a; padding: 20px; border-radius: 12px; border: 1px solid #4B0082; display: flex; flex-direction: column; justify-content: center; }
         .personal-stat-card h4 { color: #D4AF37; margin-top: 0; margin-bottom: 5px; }
@@ -142,9 +141,6 @@
             <p id="sub-greeting">Here is what is happening in the church today.</p>
         </div>
 
-        <!-- ========================================== -->
-        <!-- PERSONAL VIEW (Visible to Leaders & Members) -->
-        <!-- ========================================== -->
         <div id="personal-view" style="display: none; margin-bottom: 30px;">
             <div class="personal-stats-grid">
                 <div class="personal-stat-card" style="border-left: 5px solid #D4AF37;">
@@ -200,6 +196,7 @@
                 <a href="giving.html" class="nav-card" id="nav-giving" style="border-color: #D4AF37;"><i class="fa-solid fa-hand-holding-dollar"></i>Log Giving</a>
                 <a href="inbox.html" class="nav-card" id="nav-inbox" style="border-color: #D4AF37;"><i class="fa-solid fa-envelope"></i>My Inbox</a>
                 <a href="announcements.html" class="nav-card" id="nav-announcements" style="grid-column: span 2;"><i class="fa-solid fa-bullhorn"></i>Announcements</a>
+                <div class="nav-card" id="nav-devotionals" onclick="window.location.href='devotionals.html'" style="grid-column: span 2; border-color: #D4AF37; display: none;"><i class="fa-solid fa-book-bible"></i>Manage Devotionals</div>
                 <div class="nav-card" id="nav-add-event" onclick="openEventModal()" style="grid-column: span 2; display: none;"><i class="fa-solid fa-calendar-plus"></i>Add Event</div>
             </div>
 
@@ -210,14 +207,24 @@
                     <h3 class="section-title">My Members Attendance</h3>
                     <div class="chart-container"><canvas id="attendanceChart2"></canvas></div>
                 </div>
+                
+                <!-- NEW: PASTOR ADVANCED ANALYTICS -->
+                <div id="pastor-charts-section" style="display: none;">
+                    <h3 class="section-title">Giving Analytics (This Year)</h3>
+                    <div class="chart-container"><canvas id="givingChart"></canvas></div>
+                    
+                    <h3 class="section-title">This Sunday's Breakdown</h3>
+                    <div class="chart-container"><canvas id="pieChart"></canvas></div>
+                </div>
             </div>
         </div>
 
         <!-- MEMBER EXCLUSIVE VIEW -->
         <div id="member-view" style="display: none;">
             <div class="verse-box">
-                <div class="verse-text" id="verse-text">"Loading verse..."</div>
-                <div class="verse-ref" id="verse-ref">- Loading</div>
+                <h4 id="devotional-title" style="color: #D4AF37; margin-bottom: 10px;">Today's Devotional</h4>
+                <div class="verse-text" id="devotional-message">"Loading word..."</div>
+                <div class="verse-ref" id="devotional-date">- Loading</div>
             </div>
 
             <h3 class="section-title">Direct Messages</h3>
@@ -285,6 +292,8 @@
             if (currentUserRole === 'Pastor') { 
                 document.getElementById('nav-admin').style.display = 'block'; 
                 document.getElementById('nav-add-event').style.display = 'flex'; 
+                document.getElementById('nav-devotionals').style.display = 'flex';
+                document.getElementById('pastor-charts-section').style.display = 'block';
             }
 
             const now = new Date();
@@ -293,23 +302,18 @@
             let greeting = hour < 12 ? "Good Morning" : (hour < 18 ? "Good Afternoon" : "Good Evening");
             document.getElementById('greeting').textContent = `${greeting}, ${currentUserName}`;
 
-            // --- BIRTHDAY BANNER LOGIC ---
+            // --- BIRTHDAY BANNER ---
             const todayMMDD = `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
             const { data: bdayData } = await supabaseClient.from('members').select('first_name, last_name, date_of_birth');
             let birthdaysToday = [];
-            
             if (bdayData) {
                 bdayData.forEach(m => {
                     if (m.date_of_birth) {
                         const dob = m.date_of_birth.split('-'); 
-                        const memberMMDD = `${dob[1]}-${dob[2]}`;
-                        if (memberMMDD === todayMMDD) {
-                            birthdaysToday.push(`${m.first_name} ${m.last_name}`);
-                        }
+                        if (`${dob[1]}-${dob[2]}` === todayMMDD) birthdaysToday.push(`${m.first_name} ${m.last_name}`);
                     }
                 });
             }
-
             if (birthdaysToday.length > 0) {
                 document.getElementById('birthdayBanner').style.display = 'flex';
                 document.getElementById('birthdayText').textContent = `Join us in wishing ${birthdaysToday.join(' and ')} a very Happy Birthday! 🎉`;
@@ -333,14 +337,13 @@
                 }
                 document.getElementById('profName').value = currentUserName;
                 
-                fetchDailyVerse();
+                fetchDailyDevotional(); // NEW: Fetch from database
                 fetchMyAttendance(currentUserName);
                 fetchMyGiving(currentUserName);
             } else {
                 document.getElementById('admin-view').style.display = 'block';
                 document.getElementById('member-view').style.display = 'none';
                 
-                // Leaders & Secretaries get personal stats too
                 if (currentUserRole === 'Leader' || currentUserRole === 'Secretary') {
                     document.getElementById('personal-view').style.display = 'block';
                     fetchMyAttendance(currentUserName);
@@ -350,6 +353,7 @@
                 if (currentUserRole === 'Pastor') {
                     document.getElementById('pastoral-care-section').style.display = 'block';
                     await loadPastoralCare();
+                    await loadPastorCharts(); // NEW: Load advanced analytics
                 }
 
                 if (currentUserRole === 'Leader') {
@@ -373,7 +377,77 @@
             document.getElementById('loading').style.display = 'none';
         }
 
-        // --- MEMBER & LEADER PERSONAL DATA ---
+        // --- NEW: FETCH DAILY DEVOTIONAL ---
+        async function fetchDailyDevotional() {
+            const today = new Date().toISOString().split('T')[0];
+            // Try to get today's devotional first
+            let { data } = await supabaseClient.from('devotionals').select('*').eq('devotional_date', today).single();
+            
+            // If no devotional for today, get the most recent one
+            if (!data) {
+                const { data: recent } = await supabaseClient.from('devotionals').select('*').order('devotional_date', { ascending: false }).limit(1);
+                if (recent && recent.length > 0) data = recent[0];
+            }
+
+            if (data) {
+                document.getElementById('devotional-title').textContent = data.title;
+                document.getElementById('devotional-message').textContent = `"${data.message}"`;
+                document.getElementById('devotional-date').textContent = `- ${new Date(data.devotional_date).toLocaleDateString('en-GB', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+            } else {
+                document.getElementById('devotional-message').textContent = `"The Lord is my shepherd; I shall not want."`;
+                document.getElementById('devotional-date').textContent = "- Psalm 23:1";
+            }
+        }
+
+        // --- NEW: PASTOR ADVANCED CHARTS ---
+        async function loadPastorCharts() {
+            // 1. Giving Bar Chart
+            const now = new Date();
+            const startOfYear = new Date(now.getFullYear(), 0, 1).toISOString();
+            const { data: givingData } = await supabaseClient.from('giving').select('amount, giving_date').gte('giving_date', startOfYear.split('T')[0]);
+            
+            const monthlyGiving = [0,0,0,0,0,0,0,0,0,0,0,0];
+            if (givingData) {
+                givingData.forEach(g => {
+                    const month = new Date(g.giving_date).getMonth();
+                    monthlyGiving[month] += Number(g.amount);
+                });
+            }
+
+            new Chart(document.getElementById('givingChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{ label: 'Giving (GHS)', data: monthlyGiving, backgroundColor: '#4B0082', borderColor: '#D4AF37', borderWidth: 1 }]
+                },
+                options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#333' }, ticks: { color: '#999' } }, x: { grid: { display: false }, ticks: { color: '#999' } } } }
+            });
+
+            // 2. Attendance Pie Chart (Last Sunday)
+            const { data: datesData } = await supabaseClient.from('attendance').select('service_date').order('service_date', { ascending: false }).limit(1);
+            if (datesData && datesData.length > 0) {
+                const lastDate = datesData[0].service_date;
+                const { data: attData } = await supabaseClient.from('attendance').select('status').eq('service_date', lastDate);
+                
+                let present = 0, absent = 0, excused = 0;
+                attData.forEach(a => {
+                    if (a.status === 'Present') present++;
+                    else if (a.status === 'Absent') absent++;
+                    else if (a.status === 'Excused') excused++;
+                });
+
+                new Chart(document.getElementById('pieChart').getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Present', 'Absent', 'Excused'],
+                        datasets: [{ data: [present, absent, excused], backgroundColor: ['#006400', '#d9534f', '#D4AF37'], borderWidth: 0 }]
+                    },
+                    options: { responsive: true, plugins: { legend: { labels: { color: '#E6E6FA' } } } }
+                });
+            }
+        }
+
+        // --- PERSONAL STATS ---
         async function fetchMyAttendance(memberName) {
             const now = new Date(); const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
             const { count, error } = await supabaseClient.from('attendance').select('*', { count: 'exact', head: true }).eq('member_name', memberName).eq('status', 'Present').gte('service_date', startOfMonth.split('T')[0]);
@@ -390,7 +464,7 @@
             }
         }
 
-        // --- REST OF ADMIN FUNCTIONS REMAIN EXACTLY THE SAME ---
+        // --- REST OF THE FUNCTIONS ---
         async function loadSecretaryDesk() {
             const { data: pendingVisitors } = await supabaseClient.from('first_timers').select('first_name, last_name').eq('status', 'Pending');
             const pendingContainer = document.getElementById('pending-reg-container');
@@ -584,18 +658,6 @@
             if (error) { alert("Error sending message."); console.error(error); } 
             else { msgBox.value = ""; alert(`Message sent to ${recipient} successfully!`); await supabaseClient.from('notifications').insert([{ title: 'New Message', message: `${currentUserName} sent you a message.`, recipient: recipient, is_read: false }]); }
             msgBox.disabled = false;
-        }
-
-        function fetchDailyVerse() {
-            const verses = [
-                { t: "The Lord is my shepherd; I shall not want.", r: "Psalm 23:1" },
-                { t: "I can do all things through Christ who strengthens me.", r: "Philippians 4:13" },
-                { t: "Trust in the Lord with all your heart and lean not on your own understanding.", r: "Proverbs 3:5" },
-                { t: "Be strong and courageous. Do not be afraid.", r: "Joshua 1:9" }
-            ];
-            const verse = verses[new Date().getDate() % verses.length];
-            document.getElementById('verse-text').textContent = `"${verse.t}"`;
-            document.getElementById('verse-ref').textContent = `- ${verse.r}`;
         }
 
         window.openStatModal = function(type) {

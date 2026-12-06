@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Devotionals - Word Arena</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1a1a1a; margin: 0; padding: 20px; color: #E6E6FA; }
+        .header-container { position: relative; width: 100%; height: 120px; overflow: hidden; display: flex; align-items: center; justify-content: center; border-bottom: 3px solid #D4AF37; margin-bottom: 20px; }
+        .header-bg { position: absolute; top: -20px; left: -20px; width: calc(100% + 40px); height: calc(100% + 40px); background-image: url('logo.jpg'); background-size: cover; background-position: center; filter: blur(8px) brightness(0.4); z-index: 1; }
+        .header-glass { position: relative; z-index: 2; background: rgba(26, 26, 26, 0.7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); width: 90%; max-width: 500px; border-radius: 12px; border: 1px solid rgba(212, 175, 55, 0.3); padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); }
+        .header-glass h2 { margin: 0; font-size: 18px; color: #D4AF37; }
+        .back-btn { color: #E6E6FA; text-decoration: none; font-weight: bold; font-size: 14px; }
+        .back-btn:hover { color: #D4AF37; }
+        
+        .container { max-width: 600px; margin: auto; background: #2a2a2a; padding: 20px; border-radius: 10px; border: 1px solid #4B0082; box-shadow: 0 4px 6px rgba(0,0,0,0.3); margin-bottom: 20px; }
+        input, textarea, button { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #4B0082; border-radius: 5px; box-sizing: border-box; background: #1a1a1a; color: white; font-family: inherit; }
+        textarea { height: 120px; resize: vertical; }
+        button { background: linear-gradient(135deg, #4B0082 0%, #2a004d 100%); color: #D4AF37; border: 1px solid #D4AF37; font-weight: bold; cursor: pointer; padding: 15px; }
+        
+        .devotional-card { background: #1a1a1a; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #D4AF37; }
+        .devotional-card h4 { margin: 0 0 5px 0; color: #D4AF37; }
+        .devotional-card p.date { font-size: 12px; color: #999; margin-bottom: 10px; }
+        .devotional-card p.msg { font-size: 14px; color: #E6E6FA; line-height: 1.5; }
+    </style>
+</head>
+<body>
+
+    <div class="header-container">
+        <div class="header-bg"></div>
+        <div class="header-glass">
+            <a href="index.html" class="back-btn">← Dashboard</a>
+            <h2>Daily Devotionals</h2>
+        </div>
+    </div>
+
+    <div class="container" id="pastorForm" style="display: none;">
+        <h3 style="color: #D4AF37;">Write a Devotional</h3>
+        <label>Title</label>
+        <input type="text" id="devTitle" placeholder="e.g. Walking in Faith">
+        <label>Date</label>
+        <input type="date" id="devDate">
+        <label>Message</label>
+        <textarea id="devMessage" placeholder="Type the word here..."></textarea>
+        <button onclick="saveDevotional()">Publish Devotional</button>
+        <p id="msg" style="text-align: center; font-weight: bold;"></p>
+    </div>
+
+    <div class="container">
+        <h3 style="color: #D4AF37;">Recent Devotionals</h3>
+        <div id="devList"><p>Loading...</p></div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://jicllwruxiyzdpkejtaq.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_fXcxoM2F0834DkoaiVEgNw_dmveYxmv';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        document.getElementById('devDate').valueAsDate = new Date();
+
+        async function init() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) { window.location.href = 'login.html'; return; }
+            
+            const { data: profile } = await supabaseClient.from('profiles').select('role').eq('id', session.user.id).single();
+            if (profile.role === 'Pastor') { document.getElementById('pastorForm').style.display = 'block'; }
+            
+            loadDevotionals();
+        }
+
+        async function loadDevotionals() {
+            const list = document.getElementById('devList');
+            const { data } = await supabaseClient.from('devotionals').select('*').order('devotional_date', { ascending: false });
+            
+            if (!data || data.length === 0) { list.innerHTML = '<p style="color:#999;">No devotionals written yet.</p>'; return; }
+            
+            list.innerHTML = '';
+            data.forEach(d => {
+                list.innerHTML += `
+                    <div class="devotional-card">
+                        <h4>${d.title}</h4>
+                        <p class="date">${new Date(d.devotional_date).toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                        <p class="msg">${d.message}</p>
+                    </div>
+                `;
+            });
+        }
+
+        async function saveDevotional() {
+            const title = document.getElementById('devTitle').value;
+            const date = document.getElementById('devDate').value;
+            const message = document.getElementById('devMessage').value;
+            const msg = document.getElementById('msg');
+
+            if(!title || !date || !message) { alert("Please fill all fields."); return; }
+            msg.textContent = "Saving..."; msg.style.color = "#D4AF37";
+
+            const { error } = await supabaseClient.from('devotionals').insert([{ title, message, devotional_date: date }]);
+            
+            if (error) { msg.textContent = "Error saving."; msg.style.color = "red"; } 
+            else { 
+                msg.textContent = "Published!"; msg.style.color = "green"; 
+                document.getElementById('devTitle').value = ''; 
+                document.getElementById('devMessage').value = '';
+                loadDevotionals(); 
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>

@@ -56,7 +56,7 @@
         <button onclick="saveGiving()" id="saveBtn">Save Donation</button>
         <p id="message" style="text-align: center; font-weight: bold; margin-top: 15px;"></p>
     </div>
-
+<button onclick="downloadGivingCSV()" style="background: #2a2a2a; margin-top: 20px;"><i class="fa-solid fa-download"></i> Export Giving Report</button>
     <script>
         const SUPABASE_URL = 'https://jicllwruxiyzdpkejtaq.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_fXcxoM2F0834DkoaiVEgNw_dmveYxmv';
@@ -116,7 +116,21 @@
             }
             btn.textContent = 'Save Donation'; btn.disabled = false;
         }
+async function downloadGivingCSV() {
+    const { data, error } = await supabaseClient.from('giving').select('*').order('giving_date', { ascending: false });
+    if (error || data.length === 0) return alert("No giving records to download.");
 
+    let csvContent = "data:text/csv;charset=utf-8,Date,Member Name,Amount (GHS),Category\n";
+    data.forEach(g => { csvContent += `"${g.giving_date}","${g.member_name}","${g.amount}","${g.category}"\n`; });
+    
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "church_giving.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
         loadMembers();
     </script>
 </body>
