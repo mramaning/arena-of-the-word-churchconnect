@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Arena of The Word Chapel</title>
-    <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#4B0082">
     
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4B0082">
 
     <style>
         body { background-color: #1a1a1a; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; color: #E6E6FA; }
@@ -33,15 +33,24 @@
         .welcome-section { margin-bottom: 25px; }
         .welcome-section h2 { margin: 0 0 5px 0; color: #D4AF37; font-size: 24px; }
         .welcome-section p { margin: 0; color: #999; font-size: 14px; }
+
+        /* BIRTHDAY BANNER */
+        .birthday-banner { background: linear-gradient(135deg, #D4AF37 0%, #4B0082 100%); border-radius: 12px; padding: 15px; margin-bottom: 25px; display: flex; align-items: center; gap: 15px; box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4); color: white; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+        .birthday-banner i { font-size: 30px; color: #fff; }
+        .birthday-banner h3 { margin: 0; font-size: 18px; }
+        .birthday-banner p { margin: 5px 0 0 0; font-size: 14px; }
         
+        /* Stats */
         .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 30px; }
         .stat-card { background: #2a2a2a; padding: 20px; border-radius: 12px; border: 1px solid #4B0082; box-shadow: 0 4px 6px rgba(0,0,0,0.3); position: relative; overflow: hidden; cursor: pointer; }
         .stat-card i { position: absolute; right: 15px; top: 15px; font-size: 40px; color: rgba(212, 175, 55, 0.15); }
         .stat-title { font-size: 12px; color: #999; text-transform: uppercase; margin-bottom: 10px; }
         .stat-value { font-size: 28px; font-weight: bold; color: #D4AF37; }
 
+        /* Navigation */
         .nav-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 30px; }
-        .nav-card { background: #2a2a2a; padding: 15px; border-radius: 12px; text-align: center; text-decoration: none; color: #D4AF37; font-weight: bold; border: 1px solid #4B0082; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 90px; transition: all 0.3s ease; }
+        .nav-card { background: #2a2a2a; padding: 15px; border-radius: 12px; text-align: center; text-decoration: none; color: #D4AF37; font-weight: bold; border: 1px solid #4B0082; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 90px; transition: all 0.3s ease; cursor: pointer; }
         .nav-card:hover { background: #3a3a3a; border-color: #D4AF37; transform: translateY(-2px); }
         .nav-card i { font-size: 24px; margin-bottom: 10px; }
 
@@ -67,18 +76,10 @@
         .giving-details { font-size: 14px; line-height: 1.8; color: #E6E6FA; }
         .giving-details strong { color: #D4AF37; }
 
-        /* Care & Flock Styles */
         .care-card { background: #2a2a2a; border-left: 5px solid #d9534f; padding: 15px; border-radius: 8px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #4B0082; border-right: 1px solid #4B0082; border-bottom: 1px solid #4B0082;}
         .care-info h4 { margin: 0 0 5px 0; color: #E6E6FA; }
         .care-info p { margin: 0; font-size: 12px; color: #999; }
         .btn-wa { background-color: #25D366; color: white; text-decoration: none; padding: 8px 12px; border-radius: 5px; font-size: 12px; font-weight: bold; display: inline-block; }
-
-        /* Secretary Desk Styles */
-        .secretary-desk { background: #2a2a2a; border-left: 5px solid #4B0082; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-top: 1px solid #4B0082; border-right: 1px solid #4B0082; border-bottom: 1px solid #4B0082;}
-        .secretary-desk h4 { margin: 0 0 10px 0; color: #D4AF37; font-size: 16px; }
-        .secretary-desk ul { margin: 0; padding-left: 20px; color: #E6E6FA; font-size: 14px; }
-        .secretary-desk li { margin-bottom: 8px; }
-
         .badge { position: absolute; top: -5px; right: -5px; background: #d9534f; color: white; font-size: 10px; font-weight: bold; border-radius: 50%; padding: 2px 5px; }
         
         #loading { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #1a1a1a; display: flex; justify-content: center; align-items: center; z-index: 9999; color: #D4AF37; font-size: 20px; font-weight: bold; }
@@ -87,6 +88,8 @@
         .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #4B0082; padding-bottom: 10px; }
         .close-btn { background: transparent; color: #d9534f; border: none; font-size: 20px; cursor: pointer; width: auto; }
         .name-list-item { padding: 10px 0; border-bottom: 1px solid #333; font-size: 14px; color: #E6E6FA; }
+        
+        input, select { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #4B0082; border-radius: 5px; box-sizing: border-box; background: #1a1a1a; color: white; }
     </style>
 </head>
 <body>
@@ -126,6 +129,16 @@
     </div>
 
     <div class="main-container">
+        
+        <!-- BIRTHDAY BANNER (Hidden by default, shown by JS) -->
+        <div class="birthday-banner" id="birthdayBanner" style="display: none;">
+            <i class="fa-solid fa-cake-candles"></i>
+            <div>
+                <h3>Happy Birthday!</h3>
+                <p id="birthdayText">Wishing you a blessed day!</p>
+            </div>
+        </div>
+
         <div class="welcome-section">
             <h2 id="greeting">Loading...</h2>
             <p id="sub-greeting">Here is what is happening in the church today.</p>
@@ -134,33 +147,22 @@
         <!-- ADMIN VIEW -->
         <div id="admin-view" style="display: none;">
             
-            <!-- PASTORAL CARE (Pastor Only) -->
             <div id="pastoral-care-section" style="display: none; margin-bottom: 30px;">
                 <h3 class="section-title" style="border-bottom-color: #d9534f; color: #d9534f;">⚠️ Pastoral Care Needed</h3>
                 <div id="at-risk-container"></div>
                 <div id="pending-visitors-container"></div>
             </div>
 
-            <!-- LEADER FLOCK (Leader Only) -->
             <div id="leader-flock-section" style="display: none; margin-bottom: 30px;">
                 <h3 class="section-title">🐑 My Flock</h3>
                 <div id="my-absent-container"></div>
                 <div id="my-birthdays-container" style="margin-top: 15px;"></div>
             </div>
 
-            <!-- SECRETARY DESK (Secretary Only) -->
             <div id="secretary-desk-section" style="display: none; margin-bottom: 30px;">
                 <h3 class="section-title">📁 Secretary's Desk</h3>
-                
-                <div class="secretary-desk" id="pending-reg-container">
-                    <h4><i class="fa-solid fa-user-clock"></i> Unregistered First Timers</h4>
-                    <p style="font-size: 13px; color: #999;">Checking database...</p>
-                </div>
-
-                <div class="secretary-desk" id="birthday-reminder-container">
-                    <h4><i class="fa-solid fa-cake-candles"></i> Birthdays This Week</h4>
-                    <p style="font-size: 13px; color: #999;">Checking database...</p>
-                </div>
+                <div class="care-card" id="pending-reg-container" style="border-left-color: #4B0082;"><div class="care-info"><h4><i class="fa-solid fa-user-clock"></i> Unregistered First Timers</h4><p style="font-size: 13px; color: #999;">Checking database...</p></div></div>
+                <div class="care-card" id="birthday-reminder-container" style="border-left-color: #4B0082;"><div class="care-info"><h4><i class="fa-solid fa-cake-candles"></i> Birthdays This Week</h4><p style="font-size: 13px; color: #999;">Checking database...</p></div></div>
             </div>
 
             <div class="stats-grid">
@@ -176,8 +178,10 @@
                 <a href="attendance.html" class="nav-card" id="nav-attendance"><i class="fa-solid fa-clipboard-user"></i>Take Attendance</a>
                 <a href="first-timers.html" class="nav-card" id="nav-first-timers"><i class="fa-solid fa-user-plus"></i>Register Visitor</a>
                 <a href="follow-up.html" class="nav-card" id="nav-follow-up"><i class="fa-solid fa-handshake-angle"></i>Follow-Up</a>
-                <a href="inbox.html" class="nav-card" id="nav-inbox" style="grid-column: span 2; border-color: #D4AF37;"><i class="fa-solid fa-envelope"></i>My Inbox</a>
+                <a href="giving.html" class="nav-card" id="nav-giving" style="border-color: #D4AF37;"><i class="fa-solid fa-hand-holding-dollar"></i>Log Giving</a>
+                <a href="inbox.html" class="nav-card" id="nav-inbox" style="border-color: #D4AF37;"><i class="fa-solid fa-envelope"></i>My Inbox</a>
                 <a href="announcements.html" class="nav-card" id="nav-announcements" style="grid-column: span 2;"><i class="fa-solid fa-bullhorn"></i>Announcements</a>
+                <div class="nav-card" id="nav-add-event" onclick="openEventModal()" style="grid-column: span 2; display: none;"><i class="fa-solid fa-calendar-plus"></i>Add Event</div>
             </div>
 
             <div id="analytics-section">
@@ -206,12 +210,10 @@
                 </div>
 
                 <div class="giving-box" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: center;">
-                    <h4 style="margin-bottom: 5px;"><i class="fa-solid fa-hand-holding-dollar"></i> Giving</h4>
-                    <p style="font-size: 12px; color: #999; margin-bottom: 10px;">"Give, and it will be given to you." - Luke 6:38</p>
-                    <div class="giving-details" style="font-size: 12px;">
-                        <strong>MoMo:</strong> 024 000 0000<br>
-                        <strong>Name:</strong> Arena Word Chapel
-                    </div>
+                    <h4 style="margin-bottom: 5px;"><i class="fa-solid fa-hand-holding-dollar"></i> My Giving</h4>
+                    <p style="font-size: 12px; color: #999; margin-bottom: 10px;">Total this year</p>
+                    <div style="font-size: 32px; font-weight: bold; color: #D4AF37; margin-bottom: 5px;" id="my-giving-total">GHS 0</div>
+                    <p style="font-size: 13px; color: #E6E6FA; margin: 0;">Giving history</p>
                 </div>
             </div>
 
@@ -232,54 +234,41 @@
             </div>
 
             <h3 class="section-title">Church Life</h3>
-<div class="nav-grid">
-    <a href="directory.html" class="nav-card"><i class="fa-solid fa-address-book"></i>Directory</a>
-    <a href="announcements.html" class="nav-card"><i class="fa-solid fa-bullhorn"></i>Announcements</a>
-</div>
+            <div class="nav-grid">
+                <a href="directory.html" class="nav-card"><i class="fa-solid fa-address-book"></i>Directory</a>
+                <a href="announcements.html" class="nav-card"><i class="fa-solid fa-bullhorn"></i>Announcements</a>
+            </div>
         </div>
 
         <h3 class="section-title" style="margin-top: 30px;">Upcoming Programmes</h3>
-        <div class="list-container" id="events-container">
-            <p style="color: #999; text-align: center;">Loading events...</p>
-        </div>
+        <div class="list-container" id="events-container"><p style="color: #999; text-align: center;">Loading events...</p></div>
 
         <h3 class="section-title">Church Updates</h3>
         <div class="list-container">
-            <div class="list-item">
-                <div class="list-item-left"><i class="fa-solid fa-cake-candles list-icon"></i> Birthdays this week</div>
-                <div id="birthday-count" style="color:#D4AF37; font-weight:bold;">0</div>
-            </div>
-            <div class="list-item">
-                <div class="list-item-left"><i class="fa-solid fa-bullhorn list-icon"></i> Latest Announcement</div>
-                <div id="latest-announcement" style="color:#999; font-size:12px;">None</div>
-            </div>
+            <div class="list-item"><div class="list-item-left"><i class="fa-solid fa-cake-candles list-icon"></i> Birthdays this week</div><div id="birthday-count" style="color:#D4AF37; font-weight:bold;">0</div></div>
+            <div class="list-item"><div class="list-item-left"><i class="fa-solid fa-bullhorn list-icon"></i> Latest Announcement</div><div id="latest-announcement" style="color:#999; font-size:12px;">None</div></div>
         </div>
     </div>
 
-    <!-- STAT MODAL -->
-    <div class="modal" id="statModal">
+    <!-- MODALS -->
+    <div class="modal" id="statModal"><div class="modal-content"><div class="modal-header"><h3 id="modalTitle">Names</h3><button class="close-btn" onclick="closeStatModal()"><i class="fa-solid fa-xmark"></i></button></div><div id="modalBody"></div></div></div>
+    
+    <div class="modal" id="profileModal"><div class="modal-content"><div class="modal-header"><h3>Update My Profile</h3><button class="close-btn" onclick="closeProfileModal()"><i class="fa-solid fa-xmark"></i></button></div><label>Full Name</label><input type="text" id="profName" style="width:100%; padding:10px; margin:10px 0; background:#1a1a1a; color:white; border:1px solid #4B0082; border-radius:5px;"><label>Phone Number</label><input type="text" id="profPhone" style="width:100%; padding:10px; margin:10px 0; background:#1a1a1a; color:white; border:1px solid #4B0082; border-radius:5px;"><button class="btn-send" onclick="updateProfile()" style="margin-top:10px;">Save Changes</button><p id="profMsg" style="text-align:center; font-weight:bold; margin-top:10px;"></p></div></div>
+    
+    <div class="modal" id="notifModal"><div class="modal-content"><div class="modal-header"><h3>Notifications</h3><button class="close-btn" onclick="document.getElementById('notifModal').style.display='none'"><i class="fa-solid fa-xmark"></i></button></div><div id="notifBody"><p style="color:#999;">No new notifications.</p></div></div></div>
+    
+    <!-- EVENT MODAL (Pastor Only) -->
+    <div class="modal" id="eventModal">
         <div class="modal-content">
-            <div class="modal-header"><h3 id="modalTitle">Names</h3><button class="close-btn" onclick="closeStatModal()"><i class="fa-solid fa-xmark"></i></button></div>
-            <div id="modalBody"></div>
-        </div>
-    </div>
-
-    <!-- PROFILE MODAL -->
-    <div class="modal" id="profileModal">
-        <div class="modal-content">
-            <div class="modal-header"><h3>Update My Profile</h3><button class="close-btn" onclick="closeProfileModal()"><i class="fa-solid fa-xmark"></i></button></div>
-            <label>Full Name</label><input type="text" id="profName" style="width:100%; padding:10px; margin:10px 0; background:#1a1a1a; color:white; border:1px solid #4B0082; border-radius:5px;">
-            <label>Phone Number</label><input type="text" id="profPhone" style="width:100%; padding:10px; margin:10px 0; background:#1a1a1a; color:white; border:1px solid #4B0082; border-radius:5px;">
-            <button class="btn-send" onclick="updateProfile()" style="margin-top:10px;">Save Changes</button>
-            <p id="profMsg" style="text-align:center; font-weight:bold; margin-top:10px;"></p>
-        </div>
-    </div>
-
-    <!-- NOTIFICATIONS MODAL -->
-    <div class="modal" id="notifModal">
-        <div class="modal-content">
-            <div class="modal-header"><h3>Notifications</h3><button class="close-btn" onclick="document.getElementById('notifModal').style.display='none'"><i class="fa-solid fa-xmark"></i></button></div>
-            <div id="notifBody"><p style="color:#999;">No new notifications.</p></div>
+            <div class="modal-header"><h3>Add New Event</h3><button class="close-btn" onclick="closeEventModal()"><i class="fa-solid fa-xmark"></i></button></div>
+            <label>Event Title</label>
+            <input type="text" id="eventTitle" placeholder="e.g. All-Night Prayer">
+            <label>Date</label>
+            <input type="date" id="eventDate">
+            <label>Time</label>
+            <input type="time" id="eventTime">
+            <button class="btn-send" onclick="saveEvent()" style="margin-top:10px;">Save Event</button>
+            <p id="eventMsg" style="text-align:center; font-weight:bold; margin-top:10px;"></p>
         </div>
     </div>
 
@@ -306,13 +295,38 @@
             currentUserName = profile && profile.full_name ? profile.full_name : session.user.email.split('@')[0]; 
             document.getElementById('userRoleDisplay').textContent = `Role: ${currentUserRole}`;
 
-            if (currentUserRole === 'Pastor') { document.getElementById('nav-admin').style.display = 'block'; }
+            if (currentUserRole === 'Pastor') { 
+                document.getElementById('nav-admin').style.display = 'block'; 
+                document.getElementById('nav-add-event').style.display = 'flex'; // Show Add Event Button
+            }
 
             const now = new Date();
             document.getElementById('currentDateDisplay').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
             const hour = now.getHours();
             let greeting = hour < 12 ? "Good Morning" : (hour < 18 ? "Good Afternoon" : "Good Evening");
             document.getElementById('greeting').textContent = `${greeting}, ${currentUserName}`;
+
+            // --- BIRTHDAY BANNER LOGIC ---
+            const todayMMDD = `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const { data: bdayData } = await supabaseClient.from('members').select('first_name, last_name, date_of_birth');
+            let birthdaysToday = [];
+            
+            if (bdayData) {
+                bdayData.forEach(m => {
+                    if (m.date_of_birth) {
+                        const dob = m.date_of_birth.split('-'); // YYYY-MM-DD
+                        const memberMMDD = `${dob[1]}-${dob[2]}`;
+                        if (memberMMDD === todayMMDD) {
+                            birthdaysToday.push(`${m.first_name} ${m.last_name}`);
+                        }
+                    }
+                });
+            }
+
+            if (birthdaysToday.length > 0) {
+                document.getElementById('birthdayBanner').style.display = 'flex';
+                document.getElementById('birthdayText').textContent = `Join us in wishing ${birthdaysToday.join(' and ')} a very Happy Birthday! 🎉`;
+            }
 
             // --- ROLE LOGIC ---
             if (currentUserRole === 'Member') {
@@ -333,6 +347,7 @@
                 
                 fetchDailyVerse();
                 fetchMyAttendance(currentUserName);
+                fetchMyGiving(currentUserName);
             } else {
                 document.getElementById('admin-view').style.display = 'block';
                 document.getElementById('member-view').style.display = 'none';
@@ -346,6 +361,7 @@
                     document.getElementById('leader-flock-section').style.display = 'block';
                     document.getElementById('nav-attendance').style.display = 'none'; 
                     document.getElementById('nav-first-timers').style.display = 'none'; 
+                    document.getElementById('nav-giving').style.display = 'none';
                     document.getElementById('chart-title-1').textContent = 'Entire Church Attendance';
                     document.getElementById('leader-church-chart-container').style.display = 'block';
                     await loadLeaderFlock();
@@ -360,44 +376,55 @@
             loadNotifications();
             loadEvents();
 
-            const { data: allMembers } = await supabaseClient.from('members').select('first_name, date_of_birth');
-            let bCount = 0; let bNames = [];
-            if (allMembers) {
-                const today = new Date(); today.setHours(0,0,0,0);
-                allMembers.forEach(m => {
-                    if (m.date_of_birth) {
-                        const dob = new Date(m.date_of_birth);
-                        const bday = new Date(today.getFullYear(), dob.getMonth(), dob.getDate());
-                        if (bday < today) bday.setFullYear(today.getFullYear() + 1);
-                        const diff = Math.ceil(Math.abs(bday - today) / (1000 * 60 * 60 * 24));
-                        if (diff <= 7) { bCount++; bNames.push(m.first_name); }
-                    }
-                });
-            }
-            document.getElementById('birthday-count').textContent = bCount;
-            
-            const { data: announcements } = await supabaseClient.from('announcements').select('title').order('created_at', { ascending: false }).limit(1);
-            document.getElementById('latest-announcement').textContent = (announcements && announcements.length > 0) ? announcements[0].title : "No announcements yet";
-
             document.getElementById('loading').style.display = 'none';
         }
 
-        // --- SECRETARY DESK LOGIC ---
+        // --- EVENTS MANAGEMENT ---
+        async function loadEvents() {
+            const container = document.getElementById('events-container');
+            const today = new Date().toISOString().split('T')[0];
+            const { data, error } = await supabaseClient.from('events').select('*').gte('event_date', today).order('event_date', { ascending: true }).limit(3);
+            if (error || !data || data.length === 0) { container.innerHTML = '<p style="color: #999; text-align: center;">No upcoming programmes scheduled.</p>'; return; }
+            container.innerHTML = '';
+            data.forEach(event => {
+                container.innerHTML += `<div class="list-item"><div class="list-item-left"><i class="fa-solid fa-calendar-check list-icon"></i><div><div style="font-weight:bold; color:#E6E6FA;">${event.title}</div><div style="font-size:12px; color:#999;">${event.event_date} at ${event.event_time || 'TBA'}</div></div></div></div>`;
+            });
+        }
+
+        function openEventModal() { document.getElementById('eventModal').style.display = 'flex'; }
+        function closeEventModal() { document.getElementById('eventModal').style.display = 'none'; }
+
+        async function saveEvent() {
+            const title = document.getElementById('eventTitle').value;
+            const date = document.getElementById('eventDate').value;
+            const time = document.getElementById('eventTime').value;
+            const msg = document.getElementById('eventMsg');
+
+            if (!title || !date) { alert("Please enter a title and date."); return; }
+            msg.textContent = "Saving..."; msg.style.color = "#D4AF37";
+
+            const { error } = await supabaseClient.from('events').insert([{ title: title, event_date: date, event_time: time, description: '' }]);
+
+            if (error) { msg.textContent = "Error saving event."; msg.style.color = "red"; console.error(error); } 
+            else { 
+                msg.textContent = "Event added successfully!"; msg.style.color = "green"; 
+                document.getElementById('eventTitle').value = ''; 
+                loadEvents(); 
+                setTimeout(closeEventModal, 1500); 
+            }
+        }
+
+        // ... (The rest of your existing JS functions remain exactly the same) ...
+
         async function loadSecretaryDesk() {
-            // 1. Unregistered First Timers (Those with status Pending)
             const { data: pendingVisitors } = await supabaseClient.from('first_timers').select('first_name, last_name').eq('status', 'Pending');
             const pendingContainer = document.getElementById('pending-reg-container');
-            
             if (pendingVisitors && pendingVisitors.length > 0) {
-                pendingContainer.innerHTML = `<h4><i class="fa-solid fa-user-clock"></i> Unregistered First Timers</h4>
-                <p style="font-size: 12px; color: #999; margin-bottom: 10px;">These people are still marked as "Pending" and may need to be added to the main member list.</p>
-                <ul>${pendingVisitors.map(v => `<li>${v.first_name} ${v.last_name}</li>`).join('')}</ul>`;
+                pendingContainer.innerHTML = `<div class="care-info"><h4><i class="fa-solid fa-user-clock"></i> Unregistered First Timers</h4><p style="font-size: 12px; color: #999; margin-bottom: 10px;">These people are still marked as "Pending" and may need to be added to the main member list.</p><ul style="margin:0; padding-left:20px;">${pendingVisitors.map(v => `<li>${v.first_name} ${v.last_name}</li>`).join('')}</ul></div>`;
             } else {
-                pendingContainer.innerHTML = `<h4><i class="fa-solid fa-user-clock"></i> Unregistered First Timers</h4>
-                <p style="font-size: 13px; color: #006400;"><i class="fa-solid fa-check-circle"></i> All first timers have been processed.</p>`;
+                pendingContainer.innerHTML = `<div class="care-info"><h4><i class="fa-solid fa-user-clock"></i> Unregistered First Timers</h4><p style="font-size: 13px; color: #006400;"><i class="fa-solid fa-check-circle"></i> All first timers have been processed.</p></div>`;
             }
 
-            // 2. Birthdays This Week
             const { data: allMembers } = await supabaseClient.from('members').select('first_name, last_name, date_of_birth');
             let bNames = [];
             if (allMembers) {
@@ -408,57 +435,34 @@
                         const bday = new Date(today.getFullYear(), dob.getMonth(), dob.getDate());
                         if (bday < today) bday.setFullYear(today.getFullYear() + 1);
                         const diff = Math.ceil(Math.abs(bday - today) / (1000 * 60 * 60 * 24));
-                        if (diff <= 7) { 
-                            const dateStr = bday.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-                            bNames.push(`${m.first_name} ${m.last_name} (${dateStr})`); 
-                        }
+                        if (diff <= 7) { const dateStr = bday.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); bNames.push(`${m.first_name} ${m.last_name} (${dateStr})`); }
                     }
                 });
             }
-            
             const bdayContainer = document.getElementById('birthday-reminder-container');
-            if (bNames.length > 0) {
-                bdayContainer.innerHTML = `<h4><i class="fa-solid fa-cake-candles"></i> Birthdays This Week</h4>
-                <ul>${bNames.map(n => `<li>${n}</li>`).join('')}</ul>`;
-            } else {
-                bdayContainer.innerHTML = `<h4><i class="fa-solid fa-cake-candles"></i> Birthdays This Week</h4>
-                <p style="font-size: 13px; color: #999;">No birthdays this week.</p>`;
-            }
+            if (bNames.length > 0) { bdayContainer.innerHTML = `<div class="care-info"><h4><i class="fa-solid fa-cake-candles"></i> Birthdays This Week</h4><ul style="margin:0; padding-left:20px;">${bNames.map(n => `<li>${n}</li>`).join('')}</ul></div>`; } 
+            else { bdayContainer.innerHTML = `<div class="care-info"><h4><i class="fa-solid fa-cake-candles"></i> Birthdays This Week</h4><p style="font-size: 13px; color: #999;">No birthdays this week.</p></div>`; }
         }
 
-        // --- LEADER FLOCK LOGIC ---
         async function loadLeaderFlock() {
             const { data: datesData } = await supabaseClient.from('attendance').select('service_date').order('service_date', { ascending: false }).limit(1);
             const recentDate = datesData && datesData.length > 0 ? datesData[0].service_date : null;
             const absentContainer = document.getElementById('my-absent-container');
-
             if (recentDate) {
                 const { data: absentData } = await supabaseClient.from('attendance').select('member_name, members(phone)').eq('service_date', recentDate).eq('leader_name', currentUserName).eq('status', 'Absent');
-                
                 if (absentData && absentData.length > 0) {
                     absentContainer.innerHTML = `<p style="font-size:12px; color:#999; margin-bottom:10px;">Your members who missed the last service (${recentDate}):</p>`;
                     absentData.forEach(record => {
                         const phone = record.members ? record.members.phone : '';
                         const cleanPhone = phone ? phone.replace(/\D/g,'') : '';
                         const waLink = cleanPhone ? `https://wa.me/${cleanPhone}?text=Hello%20${record.member_name.split(' ')[0]},%20we%20missed%20you%20at%20church%20on%20Sunday.%20Hope%20you%20are%20doing%20well!` : '#';
-                        
-                        absentContainer.innerHTML += `
-                            <div class="care-card">
-                                <div class="care-info"><h4>${record.member_name}</h4><p>Missed service on ${recentDate}</p></div>
-                                ${cleanPhone ? `<a href="${waLink}" target="_blank" class="btn-wa"><i class="fa-brands fa-whatsapp"></i> Message</a>` : '<span style="font-size:12px; color:#999;">No phone</span>'}
-                            </div>
-                        `;
+                        absentContainer.innerHTML += `<div class="care-card"><div class="care-info"><h4>${record.member_name}</h4><p>Missed service on ${recentDate}</p></div>${cleanPhone ? `<a href="${waLink}" target="_blank" class="btn-wa"><i class="fa-brands fa-whatsapp"></i> Message</a>` : '<span style="font-size:12px; color:#999;">No phone</span>'}</div>`;
                     });
-                } else {
-                    absentContainer.innerHTML = `<p style="font-size:13px; color:#006400; margin-bottom:10px;"><i class="fa-solid fa-check-circle"></i> All your members were present at the last service!</p>`;
-                }
-            } else {
-                absentContainer.innerHTML = `<p style="font-size:13px; color:#999; margin-bottom:10px;">No attendance records found yet.</p>`;
-            }
+                } else { absentContainer.innerHTML = `<p style="font-size:13px; color:#006400; margin-bottom:10px;"><i class="fa-solid fa-check-circle"></i> All your members were present at the last service!</p>`; }
+            } else { absentContainer.innerHTML = `<p style="font-size:13px; color:#999; margin-bottom:10px;">No attendance records found yet.</p>`; }
 
             const bdayContainer = document.getElementById('my-birthdays-container');
             const { data: myMembers } = await supabaseClient.from('members').select('first_name, date_of_birth').eq('assigned_leader', currentUserName);
-            
             let bCount = 0; let bNames = [];
             if (myMembers) {
                 const today = new Date(); today.setHours(0,0,0,0);
@@ -472,28 +476,18 @@
                     }
                 });
             }
-
-            if (bCount > 0) {
-                bdayContainer.innerHTML = `
-                    <div class="care-card" style="border-left-color: #D4AF37;">
-                        <div class="care-info"><h4><i class="fa-solid fa-cake-candles" style="color: #D4AF37;"></i> Birthdays This Week</h4><p>${bNames.join(', ')}</p></div>
-                    </div>
-                `;
-            }
+            if (bCount > 0) { bdayContainer.innerHTML = `<div class="care-card" style="border-left-color: #D4AF37;"><div class="care-info"><h4><i class="fa-solid fa-cake-candles" style="color: #D4AF37;"></i> Birthdays This Week</h4><p>${bNames.join(', ')}</p></div></div>`; }
         }
 
-        // --- PASTORAL CARE (PASTOR) ---
         async function loadPastoralCare() {
             const { data: datesData } = await supabaseClient.from('attendance').select('service_date').order('service_date', { ascending: false });
             const uniqueDates = [...new Set(datesData ? datesData.map(d => d.service_date) : [])].slice(0, 2);
             const atRiskContainer = document.getElementById('at-risk-container');
-            
             if (uniqueDates.length === 2) {
                 const { data: absentData } = await supabaseClient.from('attendance').select('member_name, members(phone)').in('service_date', uniqueDates).eq('status', 'Absent');
                 const absenceCounts = {};
                 absentData.forEach(record => { absenceCounts[record.member_name] = (absenceCounts[record.member_name] || 0) + 1; });
                 const atRiskMembers = Object.keys(absenceCounts).filter(name => absenceCounts[name] >= 2);
-                
                 if (atRiskMembers.length > 0) {
                     atRiskContainer.innerHTML = `<p style="font-size:12px; color:#999; margin-bottom:10px;">These members have missed the last 2 services:</p>`;
                     atRiskMembers.forEach(name => {
@@ -501,57 +495,26 @@
                         const phone = record.members ? record.members.phone : '';
                         const cleanPhone = phone ? phone.replace(/\D/g,'') : '';
                         const waLink = cleanPhone ? `https://wa.me/${cleanPhone}?text=Hello%20${name.split(' ')[0]},%20we%20missed%20you%20at%20church%20recently.%20Hope%20you%20are%20doing%20well!` : '#';
-                        atRiskContainer.innerHTML += `
-                            <div class="care-card">
-                                <div class="care-info"><h4>${name}</h4><p>Missed last 2 services</p></div>
-                                ${cleanPhone ? `<a href="${waLink}" target="_blank" class="btn-wa"><i class="fa-brands fa-whatsapp"></i> Message</a>` : '<span style="font-size:12px; color:#999;">No phone</span>'}
-                            </div>
-                        `;
+                        atRiskContainer.innerHTML += `<div class="care-card"><div class="care-info"><h4>${name}</h4><p>Missed last 2 services</p></div>${cleanPhone ? `<a href="${waLink}" target="_blank" class="btn-wa"><i class="fa-brands fa-whatsapp"></i> Message</a>` : '<span style="font-size:12px; color:#999;">No phone</span>'}</div>`;
                     });
-                } else {
-                    atRiskContainer.innerHTML = `<p style="font-size:13px; color:#006400; margin-bottom:10px;"><i class="fa-solid fa-check-circle"></i> No members have missed 2 consecutive services.</p>`;
-                }
-            } else {
-                atRiskContainer.innerHTML = `<p style="font-size:13px; color:#999; margin-bottom:10px;">Not enough attendance records to calculate at-risk members.</p>`;
-            }
+                } else { atRiskContainer.innerHTML = `<p style="font-size:13px; color:#006400; margin-bottom:10px;"><i class="fa-solid fa-check-circle"></i> No members have missed 2 consecutive services.</p>`; }
+            } else { atRiskContainer.innerHTML = `<p style="font-size:13px; color:#999; margin-bottom:10px;">Not enough attendance records to calculate at-risk members.</p>`; }
 
             const pendingContainer = document.getElementById('pending-visitors-container');
             const { data: pendingVisitors } = await supabaseClient.from('first_timers').select('*').eq('status', 'Pending').limit(3);
-            
             if (pendingVisitors && pendingVisitors.length > 0) {
                 pendingContainer.innerHTML = `<p style="font-size:12px; color:#999; margin-top:15px; margin-bottom:10px;">First Timers waiting for a call:</p>`;
                 pendingVisitors.forEach(v => {
                     const cleanPhone = v.phone ? v.phone.replace(/\D/g,'') : '';
                     const waLink = cleanPhone ? `https://wa.me/${cleanPhone}?text=Hello%20${v.first_name},%20this%20is%20Pastor.%20Welcome%20to%20Arena%20of%20The%20Word!` : '#';
-                    pendingContainer.innerHTML += `
-                        <div class="care-card" style="border-left-color: #D4AF37;">
-                            <div class="care-info"><h4>${v.first_name} ${v.last_name}</h4><p>First timer • ${v.invited_by || 'Unknown invite'}</p></div>
-                            ${cleanPhone ? `<a href="${waLink}" target="_blank" class="btn-wa"><i class="fa-brands fa-whatsapp"></i> Message</a>` : '<span style="font-size:12px; color:#999;">No phone</span>'}
-                        </div>
-                    `;
+                    pendingContainer.innerHTML += `<div class="care-card" style="border-left-color: #D4AF37;"><div class="care-info"><h4>${v.first_name} ${v.last_name}</h4><p>First timer • ${v.invited_by || 'Unknown invite'}</p></div>${cleanPhone ? `<a href="${waLink}" target="_blank" class="btn-wa"><i class="fa-brands fa-whatsapp"></i> Message</a>` : '<span style="font-size:12px; color:#999;">No phone</span>'}</div>`;
                 });
             }
         }
 
-        // --- EVENTS ---
-        async function loadEvents() {
-            const container = document.getElementById('events-container');
-            const today = new Date().toISOString().split('T')[0];
-            const { data, error } = await supabaseClient.from('events').select('*').gte('event_date', today).order('event_date', { ascending: true }).limit(3);
-            if (error || !data || data.length === 0) { container.innerHTML = '<p style="color: #999; text-align: center;">No upcoming programmes scheduled.</p>'; return; }
-            container.innerHTML = '';
-            data.forEach(event => {
-                container.innerHTML += `<div class="list-item"><div class="list-item-left"><i class="fa-solid fa-calendar-check list-icon"></i><div><div style="font-weight:bold; color:#E6E6FA;">${event.title}</div><div style="font-size:12px; color:#999;">${event.event_date} at ${event.event_time || 'TBA'}</div></div></div></div>`;
-            });
-        }
-
-        // --- NOTIFICATIONS ---
         async function loadNotifications() {
             const { data } = await supabaseClient.from('notifications').select('*').eq('recipient', currentUserName).eq('is_read', false);
-            if (data && data.length > 0) {
-                document.getElementById('notif-badge').style.display = 'inline-block';
-                document.getElementById('notif-badge').textContent = data.length;
-            }
+            if (data && data.length > 0) { document.getElementById('notif-badge').style.display = 'inline-block'; document.getElementById('notif-badge').textContent = data.length; }
         }
 
         async function openNotifications() {
@@ -565,14 +528,11 @@
             document.getElementById('notif-badge').style.display = 'none';
         }
 
-        // --- PROFILE ---
         function openProfileModal() { document.getElementById('profileModal').style.display = 'flex'; }
         function closeProfileModal() { document.getElementById('profileModal').style.display = 'none'; }
 
         async function updateProfile() {
-            const name = document.getElementById('profName').value;
-            const phone = document.getElementById('profPhone').value;
-            const msg = document.getElementById('profMsg');
+            const name = document.getElementById('profName').value; const phone = document.getElementById('profPhone').value; const msg = document.getElementById('profMsg');
             msg.textContent = "Saving..."; msg.style.color = "#D4AF37";
             await supabaseClient.from('profiles').update({ full_name: name }).eq('id', currentUserId);
             if (currentUserRole === 'Member') { await supabaseClient.from('members').update({ phone: phone }).eq('first_name', currentUserName.split(' ')[0]); }
@@ -580,34 +540,30 @@
             setTimeout(() => { closeProfileModal(); location.reload(); }, 1500);
         }
 
-        // --- MEMBER ATTENDANCE ---
         async function fetchMyAttendance(memberName) {
-            const now = new Date();
-            const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+            const now = new Date(); const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
             const { count, error } = await supabaseClient.from('attendance').select('*', { count: 'exact', head: true }).eq('member_name', memberName).eq('status', 'Present').gte('service_date', startOfMonth.split('T')[0]);
             if (!error) document.getElementById('my-attendance-count').textContent = count || 0;
         }
 
-        // --- ADMIN DATA ---
+        async function fetchMyGiving(memberName) {
+            const now = new Date();
+            const startOfYear = new Date(now.getFullYear(), 0, 1).toISOString();
+            const { data, error } = await supabaseClient.from('giving').select('amount').eq('member_name', memberName).gte('giving_date', startOfYear.split('T')[0]);
+            if (!error && data) {
+                const total = data.reduce((sum, record) => sum + Number(record.amount), 0);
+                document.getElementById('my-giving-total').textContent = `GHS ${total.toFixed(2)}`;
+            }
+        }
+
         async function loadAdminData() {
             const todayStr = new Date().toISOString().split('T')[0];
             const startOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
 
-            const { data: mData } = await supabaseClient.from('members').select('*');
-            dashboardData.members = mData || [];
-            document.getElementById('stat-members').textContent = dashboardData.members.length;
-
-            const { data: aData } = await supabaseClient.from('attendance').select('*').eq('service_date', todayStr).eq('status', 'Present');
-            dashboardData.attendance = aData || [];
-            document.getElementById('stat-attendance').textContent = dashboardData.attendance.length;
-
-            const { data: vData } = await supabaseClient.from('first_timers').select('*').gte('created_at', startOfMonth);
-            dashboardData.visitors = vData || [];
-            document.getElementById('stat-visitors').textContent = dashboardData.visitors.length;
-
-            const { data: fData } = await supabaseClient.from('first_timers').select('*').eq('status', 'Pending');
-            dashboardData.followups = fData || [];
-            document.getElementById('stat-followups').textContent = dashboardData.followups.length;
+            const { data: mData } = await supabaseClient.from('members').select('*'); dashboardData.members = mData || []; document.getElementById('stat-members').textContent = dashboardData.members.length;
+            const { data: aData } = await supabaseClient.from('attendance').select('*').eq('service_date', todayStr).eq('status', 'Present'); dashboardData.attendance = aData || []; document.getElementById('stat-attendance').textContent = dashboardData.attendance.length;
+            const { data: vData } = await supabaseClient.from('first_timers').select('*').gte('created_at', startOfMonth); dashboardData.visitors = vData || []; document.getElementById('stat-visitors').textContent = dashboardData.visitors.length;
+            const { data: fData } = await supabaseClient.from('first_timers').select('*').eq('status', 'Pending'); dashboardData.followups = fData || []; document.getElementById('stat-followups').textContent = dashboardData.followups.length;
 
             if (currentUserRole !== 'Secretary') {
                 const { data: c1Data } = await supabaseClient.from('attendance').select('service_date, status').eq('status', 'Present').order('service_date');
@@ -623,10 +579,7 @@
             const labels = []; const counts = []; const grouped = {};
             if (data) {
                 data.forEach(r => { grouped[r.service_date] = (grouped[r.service_date] || 0) + 1; });
-                Object.keys(grouped).slice(-5).forEach(d => {
-                    labels.push(new Date(d).toLocaleDateString('en-GB', { month: 'short', day: 'numeric' }));
-                    counts.push(grouped[d]);
-                });
+                Object.keys(grouped).slice(-5).forEach(d => { labels.push(new Date(d).toLocaleDateString('en-GB', { month: 'short', day: 'numeric' })); counts.push(grouped[d]); });
             }
             new Chart(document.getElementById(canvasId).getContext('2d'), {
                 type: 'line',
@@ -635,7 +588,6 @@
             });
         }
 
-        // --- MESSAGING ---
         async function sendMessage(type) {
             const msgBox = type === 'leader' ? document.getElementById('msg-leader') : document.getElementById('msg-pastor');
             const text = msgBox.value.trim();
@@ -645,10 +597,7 @@
             msgBox.disabled = true; msgBox.value = "Sending...";
             const { error } = await supabaseClient.from('messages').insert([{ sender_name: currentUserName, sender_role: 'Member', recipient: recipient, message: text, status: 'Unread' }]);
             if (error) { alert("Error sending message."); console.error(error); } 
-            else { 
-                msgBox.value = ""; alert(`Message sent to ${recipient} successfully!`);
-                await supabaseClient.from('notifications').insert([{ title: 'New Message', message: `${currentUserName} sent you a message.`, recipient: recipient, is_read: false }]);
-            }
+            else { msgBox.value = ""; alert(`Message sent to ${recipient} successfully!`); await supabaseClient.from('notifications').insert([{ title: 'New Message', message: `${currentUserName} sent you a message.`, recipient: recipient, is_read: false }]); }
             msgBox.disabled = false;
         }
 
@@ -664,7 +613,6 @@
             document.getElementById('verse-ref').textContent = `- ${verse.r}`;
         }
 
-        // --- UI TOGGLES ---
         window.openStatModal = function(type) {
             const body = document.getElementById('modalBody'); body.innerHTML = ''; 
             const title = document.getElementById('modalTitle');
@@ -678,26 +626,10 @@
 
         window.closeStatModal = function() { document.getElementById('statModal').style.display = 'none'; }
         function toggleUserMenu(event) { event.stopPropagation(); document.getElementById('userDropdown').classList.toggle('active'); }
-        window.onclick = function(event) { 
-            const d = document.getElementById('userDropdown'); if (d && d.classList.contains('active')) d.classList.remove('active'); 
-            const m = document.getElementById('statModal'); if (event.target === m) m.style.display = 'none'; 
-        }
+        window.onclick = function(event) { const d = document.getElementById('userDropdown'); if (d && d.classList.contains('active')) d.classList.remove('active'); const m = document.getElementById('statModal'); if (event.target === m) m.style.display = 'none'; }
         async function logout() { await supabaseClient.auth.signOut(); window.location.href = 'login.html'; }
 
         loadDashboard();
     </script>
-    <script>
-    if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-            navigator.serviceWorker.register('service-worker.js')
-                .then(registration => {
-                    console.log('ServiceWorker registered!');
-                })
-                .catch(err => {
-                    console.log('ServiceWorker registration failed: ', err);
-                });
-        });
-    }
-</script>
 </body>
 </html>
